@@ -10,10 +10,15 @@ const LIVE_TOLERANCE      = 0.15; // units x live price vs statement value
 const MAX_STATEMENT_DAYS  = 30;
 const MAX_ROWS            = 60;
 
+const UNIT_DECIMALS       = 6; // fractional shares: keep 6 dp, drop floating-point noise
+
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const roundUnits = v => Math.round(v * 10 ** UNIT_DECIMALS) / 10 ** UNIT_DECIMALS;
+const fmt = v => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 const relDiff = (a, b) => Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b));
 
-function normaliseRow(raw, i) {
+// fromImage: the row came from a screenshot or scan, so it always gets a "Check" status
+function normaliseRow(raw, i, { fromImage = false } = {}) {
   let currency = String(raw.currency || '').trim();
   let price = num(raw.price);
   let marketValue = num(raw.market_value);
@@ -41,10 +46,13 @@ function normaliseRow(raw, i) {
     isin,
     assetType: ['ETF', 'EQUITY', 'FUND', 'CASH', 'OTHER'].includes(raw.asset_type) ? raw.asset_type : 'OTHER',
     units: num(raw.units),
+    // How units were found: printed | statement_price (value / printed price) | live_price (value / today's price)
+    unitsSource: num(raw.units) !== null ? 'printed' : null,
     price,
     marketValue,
     currency,
     confidence: num(raw.confidence) ?? 0,
+    source: fromImage ? 'image' : 'text',
     errors: [],
     warnings,
   };
@@ -53,14 +61,29 @@ function normaliseRow(raw, i) {
 function checkRow(row) {
   const isCash = row.assetType === 'CASH';
   if (!row.name) row.errors.push('Missing instrument name.');
-  if (row.units === null || row.units <= 0) row.errors.push(isCash ? 'Cash amount is missing or not positive.' : 'Units are missing or not positive.');
+  if (isCash) {
+    if (row.units === null && row.marketValue > 0) { row.units = row.marketValue; row.unitsSource = 'printed'; }
+    if (row.units === null || row.units <= 0) row.errors.push('Cash amount is missing or not positive.');
+  } else if (row.units === null) {
+    // Common on app screenshots: a value per holding but no unit count
+    if (row.marketValue > 0 && row.price > 0) {
+      row.units = roundUnits(row.marketValue / row.price);
+      row.unitsSource = 'statement_price';
+    } else if (row.marketValue > 0) {
+      row.needsUnits = true; // worked out from today's price once the ticker is matched
+    } else {
+      row.errors.push('Units and value are both missing.');
+    }
+  } else if (row.units <= 0) {
+    row.errors.push('Units are not positive.');
+  }
   if (!SUPPORTED_CURRENCIES.includes(row.currency)) row.errors.push(`Currency "${row.currency || '?'}" is not supported.`);
   if (row.marketValue !== null && row.marketValue < 0) row.errors.push('Value is negative.');
 
   if (row.confidence < LOW_CONFIDENCE) row.warnings.push('The AI was not sure it read this row correctly.');
 
   // The statement's own numbers should agree with each other
-  if (!isCash && row.units > 0 && row.price > 0 && row.marketValue > 0) {
+  if (!isCash && row.unitsSource === 'printed' && row.units > 0 && row.price > 0 && row.marketValue > 0) {
     const implied = row.units * row.price;
     if (relDiff(implied, row.marketValue) > ROW_MATH_TOLERANCE) {
       row.warnings.push(`Units x price (${implied.toFixed(2)}) does not match the value (${row.marketValue.toFixed(2)}). Check the units.`);
@@ -109,10 +132,30 @@ function checkStatement(statement, rows, { today = new Date() } = {}) {
   return warnings;
 }
 
+// After ticker matching: rows with a value but no units get units from today's price.
+function deriveUnitsFromLive(row) {
+  if (!row.needsUnits) return row;
+  const m = row.match;
+  if (!m || !(m.price > 0)) {
+    row.warnings.push("Units are not shown. Pick the ticker and Xray will work them out from today's price, or type them in.");
+    return row;
+  }
+  if (m.currency !== row.currency) {
+    row.warnings.push(`Units are not shown and ${m.symbol} trades in ${m.currency}, not ${row.currency}. Check the match or type the units in.`);
+    return row;
+  }
+  row.units = roundUnits(row.marketValue / m.price);
+  row.unitsSource = 'live_price';
+  row.needsUnits = false;
+  row.warnings.push(`Units worked out from today's price (${row.currency} ${fmt(row.marketValue)} ÷ ${fmt(m.price)}). Check them.`);
+  return row;
+}
+
 // After ticker matching: compare units x live price with the statement value.
 function checkLivePrice(row) {
   const m = row.match;
   if (!m || typeof m.price !== 'number' || row.assetType === 'CASH') return row;
+  if (row.unitsSource === 'live_price') return row; // units came from this price, so it always agrees
   if (!(row.units > 0) || !(row.marketValue > 0)) return row;
   if (m.currency !== row.currency) {
     row.warnings.push(`Matched instrument trades in ${m.currency} but the statement shows ${row.currency}. Check the match.`);
@@ -130,11 +173,11 @@ function checkLivePrice(row) {
   return row;
 }
 
-function validateExtraction(statement, rawRows, opts) {
+function validateExtraction(statement, rawRows, opts = {}) {
   if (rawRows.length > MAX_ROWS) {
     rawRows = rawRows.slice(0, MAX_ROWS);
   }
-  const rows = rawRows.map(normaliseRow).map(checkRow);
+  const rows = rawRows.map((r, i) => normaliseRow(r, i, opts)).map(checkRow);
   markDuplicates(rows);
   const warnings = checkStatement(statement, rows, opts);
   return { rows, warnings };
@@ -143,10 +186,10 @@ function validateExtraction(statement, rawRows, opts) {
 function rowStatus(row) {
   if (row.errors.length) return 'error';
   if (!row.match) return 'needs_pick';
-  return row.warnings.length ? 'warn' : 'ok';
+  return row.warnings.length || row.source === 'image' || !(row.units > 0) ? 'warn' : 'ok';
 }
 
 module.exports = {
-  validateExtraction, normaliseRow, checkRow, markDuplicates, checkStatement, checkLivePrice, rowStatus,
-  SUPPORTED_CURRENCIES, LIVE_TOLERANCE, TOTAL_TOLERANCE, MAX_ROWS,
+  validateExtraction, normaliseRow, checkRow, markDuplicates, checkStatement, checkLivePrice, deriveUnitsFromLive,
+  rowStatus, roundUnits, SUPPORTED_CURRENCIES, LIVE_TOLERANCE, TOTAL_TOLERANCE, MAX_ROWS, UNIT_DECIMALS,
 };

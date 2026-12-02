@@ -64,3 +64,24 @@ test('a wrong-currency ticker hit still appears as an option', async () => {
   assert.ok(rows[0].candidates.some(c => c.symbol === 'VT'));
   assert.equal(rows[0].match.symbol, 'VT');
 });
+
+test('value-only rows get units from today\'s price after matching', async () => {
+  const { rows } = validateExtraction({}, [raw({ name: 'Satrix Nasdaq 100', ticker: 'STXNDQ', ticker_source: 'guessed', units: null, price: null, market_value: 1000 })]);
+  await matchRows(rows, { quoteMany: async () => ({ 'STXNDQ.JO': { price: 300, currency: 'ZAR', name: 'Satrix Nasdaq 100' } }), search: async () => [] });
+  assert.equal(rows[0].units, 3.333333);
+  assert.equal(rows[0].unitsSource, 'live_price');
+  assert.match(rows[0].warnings.join(), /worked out from today's price/);
+  assert.ok(!rows[0].warnings.join().includes('At today\'s price')); // no self-comparison warning
+});
+
+test('value-only rows are left for the user when the price is in another currency or there is no match', async () => {
+  const { rows } = validateExtraction({}, [
+    raw({ name: 'Vanguard Total World', ticker: 'VT', ticker_source: 'guessed', currency: 'ZAR', units: null, price: null, market_value: 2200 }),
+    raw({ name: 'Mystery Fund', ticker: null, ticker_source: 'none', units: null, price: null, market_value: 100 }),
+  ]);
+  await matchRows(rows, { quoteMany: async s => (s.includes('VT') ? { VT: { price: 120, currency: 'USD' } } : {}), search: async () => [] });
+  assert.equal(rows[0].units, null);
+  assert.match(rows[0].warnings.join(), /trades in USD/);
+  assert.equal(rows[1].units, null);
+  assert.match(rows[1].warnings.join(), /Pick the ticker/);
+});

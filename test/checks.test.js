@@ -63,3 +63,42 @@ test('live price check catches cents vs rand and big gaps', () => {
   assert.deepEqual(checkLivePrice({ ...base, warnings: [], match: { price: 97, currency: 'ZAR' } }).warnings, []);
   assert.match(checkLivePrice({ ...base, warnings: [], match: { price: 5, currency: 'USD' } }).warnings.join(), /trades in USD/);
 });
+
+test('value-only rows get units from the printed price, to 6 decimals', () => {
+  const { rows } = validateExtraction({}, [row({ units: null, price: 27331, market_value: 1234.56 })]);
+  assert.deepEqual(rows[0].errors, []);
+  assert.equal(rows[0].units, 0.045171);
+  assert.equal(rows[0].unitsSource, 'statement_price');
+});
+
+test('value-only rows with no price wait for the live price', () => {
+  const { rows } = validateExtraction({}, [row({ units: null, price: null, market_value: 500 })]);
+  assert.deepEqual(rows[0].errors, []);
+  assert.equal(rows[0].units, null);
+  assert.equal(rows[0].needsUnits, true);
+});
+
+test('fractional printed units are kept as they are', () => {
+  const { rows } = validateExtraction({}, [row({ units: 0.0452, price: 27331, market_value: 1235.36 })]);
+  assert.equal(rows[0].units, 0.0452);
+  assert.equal(rows[0].unitsSource, 'printed');
+  assert.deepEqual(rows[0].warnings, []);
+});
+
+test('rows with neither units nor value are errors; cash with only a value is fine', () => {
+  const { rows } = validateExtraction({}, [
+    row({ units: null, market_value: null }),
+    { name: 'Cash', asset_type: 'CASH', units: null, market_value: 300, currency: 'ZAR', confidence: 1, ticker_source: 'none' },
+  ]);
+  assert.match(rows[0].errors.join(), /both missing/);
+  assert.deepEqual(rows[1].errors, []);
+  assert.equal(rows[1].units, 300);
+});
+
+test('rows read from images are always marked for checking', () => {
+  const { rowStatus } = require('../src/extract/checks');
+  const { rows } = validateExtraction({}, [row()], { fromImage: true });
+  rows[0].match = { symbol: 'STX40.JO', price: 95, currency: 'ZAR' };
+  assert.equal(rows[0].source, 'image');
+  assert.equal(rowStatus(rows[0]), 'warn');
+});

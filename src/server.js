@@ -30,8 +30,6 @@ function normalisePrice(price, currency) {
 const TICKER_RE   = /^[A-Za-z0-9.\-=^]{1,20}$/;
 const MAX_TICKERS = 50;
 
-app.use(express.json());
-app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // Helpers shared by statement upload: batch quotes and instrument search
 async function quoteMany(symbols) {
@@ -58,8 +56,13 @@ async function searchInstruments(q) {
     .map(r => ({ symbol: r.symbol, shortname: r.shortname || r.longname || r.symbol, exchange: r.exchange, quoteType: r.quoteType }));
 }
 
-// Statement upload (behind an access code)
+
+// Statement upload (behind an access code). Mounted before the global JSON
+// parser because it reads its own, larger bodies (screenshots as base64).
 app.use('/api/extract', createExtractRouter({ quoteMany, search: searchInstruments }));
+
+app.use(express.json());
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.get('/api/search', async (req, res) => {
   const q = (req.query.q || '').trim();

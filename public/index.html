@@ -484,6 +484,16 @@
     .up-label { display: block; font-size: 0.72rem; color: #8b949e; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
     .up-note { font-size: 0.78rem; color: #8b949e; line-height: 1.55; background: #0d1117; border: 1px solid #21262d; border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; }
     .up-file { color: #c9d1d9; font-size: 0.85rem; }
+    .up-hint { font-size: 0.72rem; color: #8b949e; margin-top: 6px; line-height: 1.5; }
+    .up-files { list-style: none; margin: 8px 0 0; padding: 0; }
+    .up-files li { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #c9d1d9; padding: 5px 8px; border: 1px solid #21262d; border-radius: 5px; margin-bottom: 4px; background: #0d1117; }
+    .up-files .up-fname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .up-files .up-fsize { color: #8b949e; font-variant-numeric: tabular-nums; }
+    .up-files button { background: none; border: 1px solid #30363d; border-radius: 4px; color: #8b949e; cursor: pointer; font-size: 0.72rem; padding: 1px 6px; }
+    .up-files button:hover:not(:disabled) { color: #e6edf3; border-color: #8b949e; }
+    .up-files button:disabled { opacity: 0.35; cursor: default; }
+    .up-units-src { font-size: 0.66rem; color: #8b949e; margin-top: 3px; line-height: 1.35; }
+    .up-units-src.live { color: #e3b341; }
     .up-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
     .up-summary { font-size: 0.82rem; color: #c9d1d9; margin-bottom: 10px; line-height: 1.6; }
     .up-warn-list { margin: 0 0 12px; padding: 10px 12px 10px 28px; background: #2d2208; border: 1px solid #9e6a03; border-radius: 6px; color: #e3b341; font-size: 0.78rem; line-height: 1.55; }
@@ -819,7 +829,7 @@
       <h2>Add Holding</h2>
     </div>
     <div class="add-panel-body">
-      <button id="open-upload-btn" class="btn-upload">&#8679; Upload a statement (PDF)</button>
+      <button id="open-upload-btn" class="btn-upload">&#8679; Upload a statement or screenshots</button>
       <div class="builder-divider">or search</div>
       <div class="search-wrap">
         <input id="search-input" class="search-input" type="text"
@@ -858,9 +868,9 @@
 
       <div id="up-step-form">
         <div class="up-note">
-          Your PDF is sent to the Xray server and to Anthropic's Claude AI to read the holdings.
-          It is not stored, and nothing is kept after the holdings are returned to your browser.
-          The AI sees everything printed on the statement, including your name.
+          Your statement or screenshots are sent to the Xray server and to Anthropic's Claude AI to read the holdings.
+          Nothing is stored, and nothing is kept after the holdings are returned to your browser.
+          The AI sees everything in the file, including your name, so crop out personal details from screenshots first.
           Statement upload is invite-only for now, so you need an access code.
         </div>
         <div class="up-field">
@@ -874,8 +884,11 @@
           <datalist id="up-account-list"></datalist>
         </div>
         <div class="up-field">
-          <label class="up-label" for="up-file">Statement PDF (max 3MB, 15 pages)</label>
-          <input id="up-file" class="up-file" type="file" accept="application/pdf,.pdf" />
+          <label class="up-label" for="up-file">Statement PDF or screenshots</label>
+          <input id="up-file" class="up-file" type="file" multiple
+            accept="application/pdf,.pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" />
+          <div class="up-hint">One PDF (max 3MB, 15 pages, scans are fine) or up to 5 screenshots of one account, in scroll order.</div>
+          <ul id="up-file-list" class="up-files"></ul>
         </div>
         <div id="up-form-error" class="builder-error" style="display:none"></div>
         <div class="up-actions">
@@ -927,7 +940,7 @@
         <div class="ix-step">
           <div class="ix-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
           <div class="ix-step-num">01</div><div class="ix-step-title">Add</div>
-          <div class="ix-step-body">Search a ticker, or drop in a broker PDF.</div>
+          <div class="ix-step-body">Search a ticker, or drop in a broker PDF or screenshots.</div>
         </div>
         <div class="ix-step">
           <div class="ix-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></div>
@@ -943,7 +956,7 @@
 
       <ul class="ix-notes">
         <li>Tap the dot on a holding to hide it from the charts.</li>
-        <li>Saved in your browser. Uploaded PDFs are read, then binned. Upload needs an access code.</li>
+        <li>Saved in your browser. Uploaded statements and screenshots are read, then binned. Upload needs an access code.</li>
         <li>Live Yahoo Finance data, top fund holdings only. Treat numbers as estimates.</li>
       </ul>
 
@@ -979,6 +992,10 @@
   /* ── FX rates (all expressed as USD per 1 unit of that currency) ── */
   let fxRates     = { USD: 1 };
   let baseCurrency = localStorage.getItem('xray-base-currency') || 'USD';
+
+  // Units can be fractional (e.g. 0.045171 shares): show up to 6 decimals, no trailing zeros
+  const fmtUnits = n => (typeof n === 'number' && isFinite(n))
+    ? n.toLocaleString(undefined, { maximumFractionDigits: 6 }) : '–';
 
   function toBase(amount, fromCurrency) {
     if (!fromCurrency || fromCurrency === baseCurrency) return amount;
@@ -1640,7 +1657,7 @@
           ${stat('Asset Class', assetClass)}
           ${region ? stat('Region / Country', region) : ''}
           ${h.country && h.quoteType === 'EQUITY' ? stat('Country', h.country) : ''}
-          ${stat('Units', h.units.toLocaleString())}
+          ${stat('Units', fmtUnits(h.units))}
           ${stat('Price', `${h.currency} ${h.currentPrice.toLocaleString()}`)}
           ${stat('Value', `${h.currency} ${value}`)}
         </div>
@@ -2277,7 +2294,16 @@
   const upReviewError = document.getElementById('up-review-error');
   const upConfirmBtn  = document.getElementById('up-confirm-btn');
   const upReviewAcct  = document.getElementById('up-review-account');
+  const upFileList    = document.getElementById('up-file-list');
   let upResult = null;
+  let upFiles  = []; // chosen files, in the order they are sent
+
+  const UP_MAX_BYTES  = 3 * 1024 * 1024;
+  const UP_MAX_IMAGES = 5;
+  const UP_MAX_EDGE   = 1568; // the AI reads images at about this size, so larger only costs upload time
+  const isPdfFile   = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  const isImageFile = f => /^image\/(png|jpe?g|webp)$/.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name);
+  const fmtSize = b => b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`;
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Names come from an uploaded document: strip markup characters before saving them
@@ -2302,6 +2328,8 @@
     upCode.value = localStorage.getItem('xray-upload-code') || '';
     upAccount.value = '';
     upFile.value = '';
+    upFiles = [];
+    renderFileList();
     document.getElementById('up-account-list').innerHTML =
       existingAccounts().map(a => `<option value="${esc(a)}"></option>`).join('');
     upError(upFormError); upError(upReviewError);
@@ -2311,13 +2339,88 @@
   }
   function closeUpload() { uploadOverlay.style.display = 'none'; upResult = null; }
 
-  function upValidateForm() { upReadBtn.disabled = !(upCode.value.trim() && upFile.files.length); }
+  // Returns an error message, or '' when the chosen files can be sent
+  function filesProblem(files) {
+    if (!files.length) return '';
+    const pdfs = files.filter(isPdfFile);
+    if (files.some(f => !isPdfFile(f) && !isImageFile(f))) return 'Use a PDF, or PNG, JPEG or WebP screenshots. (iPhone HEIC photos: take a screenshot instead.)';
+    if (pdfs.length && files.length > 1) return 'Upload one PDF on its own, or screenshots only. Not both.';
+    if (pdfs.length && pdfs[0].size > UP_MAX_BYTES) return 'That PDF is larger than 3MB.';
+    if (files.length > UP_MAX_IMAGES) return `You can upload up to ${UP_MAX_IMAGES} screenshots at a time.`;
+    return '';
+  }
+
+  function upValidateForm() {
+    upReadBtn.disabled = !(upCode.value.trim() && upFiles.length && !filesProblem(upFiles));
+  }
+
+  function renderFileList() {
+    const many = upFiles.length > 1;
+    upFileList.innerHTML = upFiles.map((f, i) => `<li>
+      <span class="up-fname">${many ? `${i + 1}. ` : ''}${esc(f.name)}</span>
+      <span class="up-fsize">${fmtSize(f.size)}</span>
+      ${many ? `<button type="button" data-move="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
+      <button type="button" data-move="${i}" data-dir="1" ${i === upFiles.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>` : ''}
+      <button type="button" data-remove="${i}" aria-label="Remove">×</button>
+    </li>`).join('');
+    upError(upFormError, filesProblem(upFiles));
+    upValidateForm();
+  }
+
+  upFileList.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.remove !== undefined) upFiles.splice(+btn.dataset.remove, 1);
+    if (btn.dataset.move !== undefined) {
+      const i = +btn.dataset.move, j = i + +btn.dataset.dir;
+      [upFiles[i], upFiles[j]] = [upFiles[j], upFiles[i]];
+    }
+    renderFileList();
+  });
+
   upCode.addEventListener('input', upValidateForm);
   upFile.addEventListener('change', () => {
-    const f = upFile.files[0];
-    upError(upFormError, f && f.size > 3 * 1024 * 1024 ? 'That PDF is larger than 3MB.' : '');
-    upValidateForm();
+    const picked = [...upFile.files];
+    // A PDF replaces the list; screenshots add to it, so they can be picked in several goes
+    upFiles = picked.some(isPdfFile) || upFiles.some(isPdfFile) ? picked : [...upFiles, ...picked];
+    upFile.value = '';
+    renderFileList();
   });
+
+  const readAsBase64 = blob => new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result).split(',')[1]);
+    fr.onerror = () => reject(new Error('Could not read the file.'));
+    fr.readAsDataURL(blob);
+  });
+
+  // Shrinks a screenshot and re-saves it as JPEG. Re-drawing on a canvas also
+  // drops EXIF data such as GPS location and phone details.
+  async function shrinkImage(file) {
+    let bmp;
+    try { bmp = await createImageBitmap(file); }
+    catch { throw new Error(`Could not open "${file.name}". Use a PNG or JPEG screenshot.`); }
+    const scale = Math.min(1, UP_MAX_EDGE / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close?.();
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.88));
+    if (!blob) throw new Error(`Could not prepare "${file.name}".`);
+    return blob;
+  }
+
+  // Builds the JSON body: { files: [{ data: base64 }] }
+  async function buildUploadFiles(files) {
+    const blobs = files.some(isPdfFile) ? files : await Promise.all(files.map(shrinkImage));
+    const total = blobs.reduce((s, b) => s + b.size, 0);
+    if (total > UP_MAX_BYTES) throw new Error('The files add up to more than 3MB, even after shrinking. Use fewer screenshots.');
+    return Promise.all(blobs.map(async b => ({ data: await readAsBase64(b) })));
+  }
 
   document.getElementById('open-upload-btn').addEventListener('click', openUpload);
   document.getElementById('upload-close').addEventListener('click', closeUpload);
@@ -2325,16 +2428,21 @@
   document.getElementById('up-back-btn').addEventListener('click', () => upShow('up-step-form'));
 
   upReadBtn.addEventListener('click', async () => {
-    const file = upFile.files[0];
-    if (!file) return;
-    if (file.size > 3 * 1024 * 1024) return upError(upFormError, 'That PDF is larger than 3MB.');
+    if (!upFiles.length) return;
+    const problem = filesProblem(upFiles);
+    if (problem) return upError(upFormError, problem);
     upError(upFormError);
+    const images = !upFiles.some(isPdfFile);
+    document.getElementById('up-step-busy').textContent = images
+      ? `Reading ${upFiles.length === 1 ? 'your screenshot' : `${upFiles.length} screenshots`}… this takes about 20–40 seconds.`
+      : 'Reading your statement… this takes about 10–40 seconds (scans take longer).';
     upShow('up-step-busy');
     try {
+      const files = await buildUploadFiles(upFiles);
       const res = await fetch('/api/extract', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/pdf', 'X-Access-Code': upCode.value.trim() },
-        body: file,
+        headers: { 'Content-Type': 'application/json', 'X-Access-Code': upCode.value.trim() },
+        body: JSON.stringify({ files }),
       });
       const body = await res.json().catch(() => ({}));
       if (res.status === 401) localStorage.removeItem('xray-upload-code');
@@ -2355,14 +2463,40 @@
 
   function rowTicker(r) { return (r.chosenTicker ?? r.match?.symbol ?? '').trim(); }
 
+  const roundUnits = v => Math.round(v * 1e6) / 1e6;
+
+  // Shows where units came from when the statement did not print them
+  function unitsNote(r) {
+    if (r.unitsSource === 'statement_price') return '<div class="up-units-src">from price shown</div>';
+    if (r.unitsSource === 'live_price') return `<div class="up-units-src live">from today's price</div>`;
+    return '';
+  }
+
+  // When units weren't printed, picking a ticker works them out from that ticker's price
+  function unitsFromCandidate(r) {
+    if (!(r.unitsSource == null || r.unitsSource === 'live_price') || !(r.marketValue > 0)) return;
+    const c = (r.candidates || []).find(c => c.symbol === r.chosenTicker);
+    if (c && c.price > 0 && c.currency === r.currency) {
+      r.units = roundUnits(r.marketValue / c.price);
+      r.unitsSource = 'live_price';
+    } else if (r.unitsSource === 'live_price') {
+      r.units = null; // the old price no longer applies
+      r.unitsSource = null;
+    }
+  }
+
   function renderUploadReview() {
-    const { statement: st = {}, rows = [], warnings = [] } = upResult;
+    const { statement: st = {}, rows = [], warnings = [], inputKind, pageCount } = upResult;
     const ccy = st.currency || '';
+    const readFrom = inputKind === 'images'
+      ? `read from ${pageCount === 1 ? 'a screenshot' : `${pageCount} screenshots`}: check every row`
+      : inputKind === 'scan' ? 'read from a scan: check every row' : null;
     document.getElementById('up-summary').innerHTML = [
       st.platform && `<strong>${esc(st.platform)}</strong>`,
       st.date && `as at ${esc(st.date)}`,
       typeof st.totalValue === 'number' && `total ${esc(ccy)} ${fmtNum(st.totalValue)}`,
       `${rows.length} row${rows.length === 1 ? '' : 's'} found`,
+      readFrom && `<span style="color:#e3b341">${readFrom}</span>`,
     ].filter(Boolean).join(' · ');
 
     const wl = document.getElementById('up-warnings');
@@ -2391,19 +2525,23 @@
       } else {
         tickerCell = `<input type="text" data-i="${i}" data-f="ticker" value="${esc(cur)}" placeholder="Ticker" ${blocked ? 'disabled' : ''} />`;
       }
-      const live = r.match && typeof r.match.price === 'number' && r.units ? r.units * r.match.price : null;
+      // Value today uses the ticker picked in the list, falling back to the server's match
+      const priced = opts.find(c => c.symbol === cur) || r.match;
+      const live = priced && typeof priced.price === 'number' && r.units ? r.units * priced.price : null;
+      // Once units are filled in, the "units are not shown" hint no longer applies
+      const rowWarnings = r.units > 0 ? r.warnings.filter(w => !w.startsWith('Units are not shown')) : r.warnings;
       const status = r.status === 'needs_pick' && rowTicker(r) ? 'warn' : r.status;
       const label = { ok: 'OK', warn: 'Check', needs_pick: 'Pick ticker', error: 'Error' }[status];
       return `<tr>
         <td><input type="checkbox" data-i="${i}" data-f="include" ${r.include ? 'checked' : ''} ${blocked ? 'disabled' : ''} /></td>
         <td>${esc(r.name)}
           ${r.errors.map(e => `<div class="up-row-err">${esc(e)}</div>`).join('')}
-          ${r.warnings.map(w => `<div class="up-row-warn">${esc(w)}</div>`).join('')}
+          ${rowWarnings.map(w => `<div class="up-row-warn">${esc(w)}</div>`).join('')}
         </td>
         <td style="min-width:110px">${tickerCell}</td>
-        <td style="min-width:90px"><input type="number" step="any" min="0" data-i="${i}" data-f="units" value="${r.units ?? ''}" ${blocked ? 'disabled' : ''} /></td>
+        <td style="min-width:90px"><input type="number" step="any" min="0" data-i="${i}" data-f="units" value="${r.units ?? ''}" placeholder="${r.units == null && !isCash ? 'Units?' : ''}" ${blocked ? 'disabled' : ''} />${unitsNote(r)}</td>
         <td class="num hide-sm">${esc(r.currency)} ${fmtNum(r.marketValue)}</td>
-        <td class="num hide-sm">${live === null ? '–' : `${esc(r.match.currency)} ${fmtNum(live)}`}</td>
+        <td class="num hide-sm">${live === null ? '–' : `${esc(priced.currency)} ${fmtNum(live)}`}</td>
         <td class="hide-sm"><span class="up-badge ${status}">${label}</span></td>
       </tr>`;
     }).join('');
@@ -2413,7 +2551,13 @@
       const ev = el.tagName === 'INPUT' && el.type !== 'checkbox' ? 'input' : 'change';
       el.addEventListener(ev, () => {
         if (el.dataset.f === 'include') r.include = el.checked;
-        if (el.dataset.f === 'units') r.units = parseFloat(el.value);
+        if (el.dataset.f === 'units') {
+          r.units = parseFloat(el.value);
+          if (r.unitsSource !== 'typed') {
+            r.unitsSource = 'typed';
+            el.parentElement.querySelector('.up-units-src')?.remove();
+          }
+        }
         if (el.dataset.f === 'ticker') {
           if (el.value === '__other') {
             r.typing = true; r.chosenTicker = '';
@@ -2423,6 +2567,7 @@
           }
           r.chosenTicker = el.value.trim().toUpperCase();
           if (r.chosenTicker) r.include = true;
+          unitsFromCandidate(r);
           if (el.tagName === 'SELECT') renderUploadReview();
         }
         renderUploadPreview();
@@ -2430,7 +2575,7 @@
     });
 
     const cost = typeof upResult.estCostUsd === 'number' ? ` · est. cost $${upResult.estCostUsd.toFixed(4)}` : '';
-    document.getElementById('up-foot').textContent = `Read by ${upResult.model || 'AI'} from ${upResult.pageCount || '?'} page(s)${cost}. Nothing was stored.`;
+    document.getElementById('up-foot').textContent = `Read by ${upResult.model || 'AI'} from ${upResult.pageCount || '?'} ${upResult.inputKind === 'images' ? 'screenshot(s)' : 'page(s)'}${cost}. Nothing was stored.`;
     renderUploadPreview();
   }
 
