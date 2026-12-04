@@ -78,7 +78,7 @@ test('baseTicker strips exchange suffixes only', () => {
   assert.equal(baseTicker('AAPL'), 'AAPL');
 });
 
-const { calcCurrencyExposure, currencyMoveImpact, currencyOfCountry } = require('../public/lookthrough');
+const { calcCurrencyExposure, currencyOfCountry } = require('../public/lookthrough');
 
 test('a rand ETF holding US companies is ZAR when bought, mostly USD underneath', () => {
   const stxndq = { ticker: 'STXNDQ.JO', quoteType: 'ETF', units: 36.66, currentPrice: 272.74, currency: 'ZAR',
@@ -121,13 +121,6 @@ test('country names map to currencies, with common aliases', () => {
   assert.equal(currencyOfCountry(''), null);
 });
 
-test('a weaker rand lifts the foreign part of the portfolio', () => {
-  const underlying = [{ name: 'USD', value: 9744 }, { name: 'ZAR', value: 10256 }, { name: 'Unknown', value: 0 }];
-  const r = currencyMoveImpact(underlying, 'ZAR', 10);
-  assert.equal(r.foreignPct, 48.7);
-  assert.equal(r.changePct, 4.87);
-  assert.equal(Math.round(r.changeValue), 974);
-});
 
 test('biggest currency gap picks the most money bought in one currency but held in another', () => {
   const { biggestCurrencyGap } = require('../public/lookthrough');

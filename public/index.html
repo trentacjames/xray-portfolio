@@ -323,13 +323,6 @@
     .fx-gap { background: #0d1117; border: 1px solid #21262d; border-left: 3px solid #1f6feb; border-radius: 6px; padding: 7px 10px; }
     .fx-gap:empty { display: none; }
     .fx-gap b { color: #e6edf3; }
-    .fx-sim { border-top: 1px solid #21262d; padding-top: 8px; }
-    .fx-sim-q { font-weight: 600; color: #e6edf3; font-size: 0.76rem; display: block; margin-bottom: 2px; }
-    .fx-sim input[type=range] { width: 100%; accent-color: #1f6feb; margin: 2px 0; }
-    .fx-sim-scale { display: flex; justify-content: space-between; font-size: 0.6rem; color: #6e7681; }
-    .fx-sim-out { margin-top: 4px; font-size: 0.74rem; }
-    .fx-sim-out b { font-size: 0.86rem; font-variant-numeric: tabular-nums; }
-    .fx-up { color: #3fb950; } .fx-down { color: #f85149; }
     .fx-note { font-size: 0.64rem; color: #6e7681; line-height: 1.5; margin-top: 8px; }
     @media (max-width: 900px) { .fx-body { grid-template-columns: 1fr; gap: 12px; } .fx-card { padding: 14px 16px; } }
     .chart-note:empty { display: none; }
@@ -833,12 +826,6 @@
           <div class="fx-def"><span class="fx-tag">Bought in</span>The currency you paid in, as on your broker statement.</div>
           <div class="fx-def"><span class="fx-tag fx-tag-u">Really exposed to</span>Where the companies inside your funds are based.</div>
           <div class="fx-gap" id="fx-gap"></div>
-          <div class="fx-sim" id="fx-sim">
-            <label for="fx-move" class="fx-sim-q">What if the <span id="fx-base-name">rand</span> moves?</label>
-            <input type="range" id="fx-move" min="-20" max="20" step="1" value="10" />
-            <div class="fx-sim-scale"><span>stronger 20%</span><span>weaker 20%</span></div>
-            <div class="fx-sim-out" id="fx-sim-out"></div>
-          </div>
         </aside>
       </div>
       <div class="fx-note" id="fx-note"></div>
@@ -1574,6 +1561,8 @@
     AUD: '#21b2a6', HKD: '#d19a66', Other: '#6e7681', Unknown: Lookthrough.UNKNOWN_COLOR };
   const fxColor = (c, i) => FX_COLORS[c] || COLORS[(i + 7) % COLORS.length];
   const CURRENCY_NAMES = { ZAR: 'rand', USD: 'US dollar', EUR: 'euro', GBP: 'pound', JPY: 'yen', AUD: 'Australian dollar', CAD: 'Canadian dollar', CHF: 'Swiss franc' };
+  // For "bought in ...": rand, US dollars, pounds, euros
+  const CURRENCY_PLURALS = { ZAR: 'rand', USD: 'US dollars', EUR: 'euros', GBP: 'pounds', JPY: 'yen', AUD: 'Australian dollars', CAD: 'Canadian dollars', CHF: 'Swiss francs' };
   let fxLast = null;
 
   // Underlying currencies under 2% fold into Other so the labels stay readable
@@ -1636,21 +1625,6 @@
       R.map((n, i) => `<rect x="${xR}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Exposed to ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'R', i)).join('');
   }
 
-  function renderFxSim() {
-    if (!fxLast) return;
-    const move = parseInt(document.getElementById('fx-move').value, 10);
-    const { foreignPct, changePct, changeValue } = Lookthrough.currencyMoveImpact(fxLast.underlying, baseCurrency, move);
-    const name = CURRENCY_NAMES[baseCurrency] || baseCurrency;
-    const out = document.getElementById('fx-sim-out');
-    if (!foreignPct) { out.innerHTML = `All of your money moves with the ${name}, so currency moves don't change its value in ${baseCurrency}.`; return; }
-    const dir = move > 0 ? `weakens ${move}%` : move < 0 ? `strengthens ${-move}%` : 'stays the same';
-    const cls = changeValue > 0 ? 'fx-up' : changeValue < 0 ? 'fx-down' : '';
-    const sign = changeValue > 0 ? '+' : changeValue < 0 ? '−' : '';
-    out.innerHTML = `If the ${name} ${dir} against other currencies, your portfolio is worth about ` +
-      `<b class="${cls}">${sign}${(CURRENCY_SYMBOLS[baseCurrency] || baseCurrency + ' ')}${Math.round(Math.abs(changeValue)).toLocaleString()}</b> <span class="${cls}">(${sign}${Math.abs(changePct).toFixed(1)}%)</span>, ` +
-      `because ${foreignPct}% of it moves with other currencies. Share prices unchanged.`;
-  }
-  document.getElementById('fx-move').addEventListener('input', renderFxSim);
 
   function renderCurrencyExposure(holdings) {
     const card = document.getElementById('fx-card');
@@ -1660,7 +1634,6 @@
     fxLast = fx;
     const folded = fxFold(fx.underlying, fx.flows);
     renderFxFlow(document.getElementById('fx-flow'), fx.trading, folded.groups, folded.flows);
-    document.getElementById('fx-base-name').textContent = CURRENCY_NAMES[baseCurrency] || baseCurrency;
     // Full list, including the small currencies folded into Other in the drawing
     const chips = fx.underlying.filter(g => g.percentage >= 0.5 || g.name === 'Unknown');
     document.getElementById('fx-chips').innerHTML = chips.length > folded.groups.length || chips.length > 3
@@ -1682,10 +1655,9 @@
     const pctOf = (list, c) => (list.find(g => g.name === c) || {}).percentage || 0;
     const bought = pctOf(fx.trading, baseCurrency), real = pctOf(fx.underlying, baseCurrency);
     document.getElementById('fx-insight').innerHTML = Math.abs(bought - real) >= 5
-      ? `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(bought)}%</b> of your money was bought in ${name}, but only ` +
+      ? `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(bought)}%</b> of your money was bought in ${CURRENCY_PLURALS[baseCurrency] || baseCurrency}, but only ` +
         `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(real)}%</b> really moves with the ${name}.`
       : '';
-    renderFxSim();
   }
 
 

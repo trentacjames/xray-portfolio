@@ -215,17 +215,6 @@
     };
   }
 
-  /* Rough change in portfolio value (in the base currency) if the base
-     currency moves by movePct against every other currency, share prices
-     unchanged. Positive movePct = base currency weakens. Unknown is ignored. */
-  function currencyMoveImpact(underlying, baseCurrency, movePct) {
-    const known = underlying.filter(g => g.name !== UNKNOWN);
-    const total = underlying.reduce((s, g) => s + g.value, 0);
-    const foreign = known.filter(g => g.name !== baseCurrency).reduce((s, g) => s + g.value, 0);
-    if (!(total > 0)) return { foreignPct: 0, changePct: 0, changeValue: 0 };
-    const changeValue = foreign * movePct / 100;
-    return { foreignPct: round(foreign / total * 100, 1), changePct: round(changeValue / total * 100, 2), changeValue };
-  }
 
   /* The holding that best shows the gap: the most money bought in one currency
      but sitting in another. Returns { holding, value, from, to, toPct } or null. */
@@ -243,5 +232,5 @@
     return best;
   }
 
-  return { biggestCurrencyGap, calcCurrencyExposure, currencyMoveImpact, currencyOfCountry, underlyingSplit, calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, UNKNOWN, UNKNOWN_COLOR };
+  return { biggestCurrencyGap, calcCurrencyExposure, currencyOfCountry, underlyingSplit, calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, UNKNOWN, UNKNOWN_COLOR };
 });
