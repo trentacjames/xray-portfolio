@@ -2,7 +2,7 @@
 
 **Live app:** [xray-portfolio.vercel.app](https://xray-portfolio.vercel.app)
 
-<img src="docs/dashboard.png" width="800" alt="Xray dashboard: asset class, sector and currency charts, and a heat map of top underlying holdings">
+<img src="docs/dashboard.png" width="800" alt="Xray overview: portfolio value, data rating and three insights, a heat map of your biggest companies, then asset class, sector and currency charts">
 
 ## The problem
 
@@ -27,7 +27,7 @@ No sign-up. Your portfolio is saved in your browser.
 
 ## How it's built
 
-- **Front end** (`public/index.html`): HTML, CSS, JavaScript and Chart.js. Stores your portfolio in the browser and draws the charts. The look-through maths lives in `public/lookthrough.js`, which the tests also load:
+- **Front end** (`public/index.html`): HTML, CSS, JavaScript and Chart.js. Stores your portfolio in the browser and draws the charts. The Overview tab shows the portfolio value, a data rating (how much of your money has full look-through data) and three plain-language insights, then the heat map, the three charts and your top 5 holdings; the Holdings tab shows every holding with its data rating (Full / Partial / Limited). The look-through maths lives in `public/lookthrough.js`, which the tests also load:
   - **Sector exposure** uses each fund's published sector split, weighted by its share of your invested money (cash excluded). Holdings with no sector data show as **Limited data**, so the other sectors are not inflated.
   - **Top underlying holdings** add up each fund's top holdings plus every share you own directly. `NPN.JO` held directly and `NPN` inside a fund count as the same company.
   - **Currency exposure** is a small tile next to the pie charts: a flow diagram from the currency you bought in to the currency your money really moves with. Click a flow or bar to see the holdings behind it. *Bought in* is the currency you paid in. *Really exposed to* splits each holding by where its companies are based: cash by its own currency, shares by company country, funds by their country split (e.g. STXNDQ is bought in rand but is about 97% US). Funds, or parts of funds, without country data show as **Limited data**.
@@ -107,6 +107,7 @@ For statement upload, set `ANTHROPIC_API_KEY` and `XRAY_UPLOAD_CODE` first. Opti
 - [x] Live price refresh on page load
 - [x] PDF statement upload with AI extraction and checks
 - [x] Heat map of top underlying holdings
+- [x] Light "Clarity" redesign: overview with insights and data rating, holdings table instead of a sidebar
 - [x] Honest sector chart (Unknown slice) and direct shares always in top holdings
 - [x] Currency exposure: bought-in vs underlying currency, flow diagram tile
 - [x] Welcome panel for new visitors
