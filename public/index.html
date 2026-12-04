@@ -294,6 +294,48 @@
     }
     .legend { flex: 1; display: flex; flex-direction: column; gap: 7px; }
     .chart-note { font-size: 0.7rem; color: #8b949e; margin-top: 12px; line-height: 1.5; }
+
+    /* Currency exposure card */
+    .fx-card {
+      --fx-zar: #3fb950; --fx-usd: #1f6feb; --fx-other: #6e7681;
+      background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px 24px; margin-bottom: 24px;
+    }
+    .fx-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .fx-head h2 { font-size: 0.78rem; font-weight: 600; color: #8b949e; text-transform: uppercase; letter-spacing: 0.08em; margin: 0; }
+    .fx-sub { font-size: 0.78rem; color: #6e7681; }
+    .fx-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .fx-flow { width: 100%; height: auto; display: block; }
+    .fx-flow text { font-family: inherit; }
+    .fx-flow .fx-ribbon { transition: opacity .15s; cursor: default; }
+    .fx-flow:hover .fx-ribbon { opacity: 0.25; }
+    .fx-flow .fx-ribbon:hover { opacity: 0.85 !important; }
+    .fx-note { font-size: 0.7rem; color: #8b949e; line-height: 1.5; margin-top: 10px; }
+    .fx-chips-h { font-size: 0.66rem; font-weight: 600; color: #8b949e; text-transform: uppercase; letter-spacing: 0.08em; margin: 14px 0 8px; }
+    .fx-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fx-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; color: #c9d1d9; background: #0d1117;
+      border: 1px solid #21262d; border-radius: 20px; padding: 3px 9px; font-variant-numeric: tabular-nums; }
+    .fx-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .fx-chip span { color: #8b949e; }
+    .fx-info { display: flex; flex-direction: column; gap: 12px; font-size: 0.8rem; color: #c9d1d9; line-height: 1.5; }
+    .fx-tag { display: inline-block; font-size: 0.66rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+      color: #8b949e; border: 1px solid #30363d; border-radius: 20px; padding: 1px 8px; margin-right: 6px; }
+    .fx-tag-u { color: #79c0ff; border-color: #1f6feb66; }
+    .fx-example { background: #0d1117; border: 1px solid #21262d; border-left: 3px solid #1f6feb; border-radius: 8px; padding: 12px 14px; }
+    .fx-ex-title { font-weight: 600; color: #e6edf3; margin-bottom: 10px; font-size: 0.82rem; }
+    .fx-ex-row { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 8px; font-size: 0.68rem; color: #8b949e; margin-bottom: 5px; }
+    .fx-ex-bar { display: flex; height: 18px; border-radius: 4px; overflow: hidden; background: #21262d; }
+    .fx-ex-bar i { font-style: normal; font-size: 0.64rem; font-weight: 600; color: #fff; display: flex; align-items: center; padding-left: 6px; white-space: nowrap; overflow: hidden; }
+    .fx-ex-steps { margin: 10px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.76rem; }
+    .fx-ex-steps b { color: #e6edf3; font-weight: 600; }
+    .fx-src { font-size: 0.64rem; color: #6e7681; margin-top: 8px; }
+    .fx-sim { border-top: 1px solid #21262d; padding-top: 12px; }
+    .fx-sim-q { font-weight: 600; color: #e6edf3; font-size: 0.8rem; display: block; margin-bottom: 6px; }
+    .fx-sim input[type=range] { width: 100%; accent-color: #1f6feb; }
+    .fx-sim-scale { display: flex; justify-content: space-between; font-size: 0.64rem; color: #6e7681; }
+    .fx-sim-out { margin-top: 8px; font-size: 0.78rem; }
+    .fx-sim-out b { font-size: 1rem; font-variant-numeric: tabular-nums; }
+    .fx-up { color: #3fb950; } .fx-down { color: #f85149; }
+    @media (max-width: 900px) { .fx-body { grid-template-columns: 1fr; gap: 18px; } .fx-card { padding: 16px 18px; } }
     .chart-note:empty { display: none; }
     .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; }
     .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
@@ -777,17 +819,53 @@
         </div>
         <div class="chart-note" id="true-sector-note"></div>
       </div>
-      <div class="chart-card" id="currency-chart-card" style="display:none">
-        <h2>Currency Exposure</h2>
-        <div class="chart-wrapper">
-          <div class="chart-canvas-wrap">
-            <canvas id="currencyChart"></canvas>
-            <div class="chart-placeholder" id="currencyChart-placeholder">No holdings yet</div>
-          </div>
-          <div class="legend" id="currency-legend"></div>
-        </div>
-      </div>
     </div>
+
+    <!-- Currency exposure: bought-in vs really-exposed-to, side by side -->
+    <section class="fx-card" id="fx-card" style="display:none">
+      <div class="fx-head">
+        <h2>Currency Exposure</h2>
+        <span class="fx-sub">What you bought in, and what your money really moves with</span>
+      </div>
+      <div class="fx-body">
+        <div class="fx-flow-wrap">
+          <svg id="fx-flow" class="fx-flow" role="img" aria-label="Currency flow from bought-in currency to underlying currency"></svg>
+          <div class="fx-chips" id="fx-chips"></div>
+          <div class="fx-note" id="fx-note"></div>
+        </div>
+        <aside class="fx-info">
+          <div class="fx-def">
+            <span class="fx-tag">Bought in</span>
+            The currency you paid for each investment in. This matches your broker statement.
+          </div>
+          <div class="fx-def">
+            <span class="fx-tag fx-tag-u">Really exposed to</span>
+            Many rand funds own companies overseas. This shows which currencies your money actually moves with, based on where those companies are based.
+          </div>
+
+          <div class="fx-example">
+            <div class="fx-ex-title">Example: Satrix Nasdaq 100 ETF (STXNDQ)</div>
+            <div class="fx-ex-bars" aria-hidden="true">
+              <div class="fx-ex-row"><span>Bought in</span><div class="fx-ex-bar"><i style="width:100%;background:var(--fx-zar)">ZAR 100%</i></div></div>
+              <div class="fx-ex-row"><span>Exposed to</span><div class="fx-ex-bar"><i style="width:97.4%;background:var(--fx-usd)">USD 97%</i><i style="width:2.6%;background:var(--fx-other)"></i></div></div>
+            </div>
+            <ol class="fx-ex-steps">
+              <li>You invest <b>R10,000</b> at <b>R272.74</b> a unit and get about <b>36.7 units</b>. You paid in rand.</li>
+              <li>But <b>97%</b> of the fund is North American companies like NVIDIA, Apple and Microsoft. At <b>R17.50</b> per dollar, that's about <b>$557</b> of mostly US shares.</li>
+              <li>If the rand weakens <b>10%</b> to R19.25 per dollar and the shares don't move, your R10,000 becomes about <b>R10,974</b> (+9.7%). If the rand strengthens, it shrinks by about the same.</li>
+            </ol>
+            <div class="fx-src">Satrix NAV 4 Dec 2026; top holdings from the 30 Sep 2026 Satrix fact sheet; region split from Investing.com; USD/ZAR R17.50 on 4 Dec 2026.</div>
+          </div>
+
+          <div class="fx-sim" id="fx-sim">
+            <label for="fx-move" class="fx-sim-q">What if the <span id="fx-base-name">rand</span> moves?</label>
+            <input type="range" id="fx-move" min="-20" max="20" step="1" value="10" />
+            <div class="fx-sim-scale"><span>stronger 20%</span><span>0</span><span>weaker 20%</span></div>
+            <div class="fx-sim-out" id="fx-sim-out"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
 
     <!-- Exclusions notice -->
     <div id="limited-data-notice" style="display:none">
@@ -1060,6 +1138,9 @@
 
     /* Satrix Nasdaq 100 ETF — 30 April 2026 */
     'STXNDQ': {
+      /* Country split: Investing.com region data (North America 97.44%), accessed 4 Dec 2026.
+         Satrix's own MDD has no country split. */
+      countryWeightings: { 'United States': 97.44, 'Other': 2.56 },
       sectorWeightings: {
         'Technology':             53.73,
         'Communications':         15.10,
@@ -1089,6 +1170,8 @@
 
     /* Satrix MSCI India Feeder ETF — 30 April 2026 */
     'SATIND': {
+      /* MSCI India: Indian companies only */
+      countryWeightings: { 'India': 100 },
       sectorWeightings: {
         'Financials':             28.48,
         'Consumer Discretionary': 12.10,
@@ -1118,6 +1201,8 @@
 
     /* Satrix MSCI Emerging Markets ETF — 30 April 2026 */
     'STXEMG': {
+      /* Country split: MSCI EM IMI via iShares Core MSCI EM (P&I ETF data, accessed 4 Dec 2026) */
+      countryWeightings: { 'Taiwan': 27.33, 'South Korea': 19.90, 'China': 16.96, 'India': 12.48, 'Other': 23.32 },
       sectorWeightings: {
         'Technology':             34.74,
         'Financials':             18.91,
@@ -1147,6 +1232,8 @@
 
     /* Satrix S&P 500 ETF — 30 April 2026 */
     'STX500': {
+      /* S&P 500: US companies */
+      countryWeightings: { 'United States': 100 },
       sectorWeightings: {
         'Technology':             34.95,
         'Financials':             12.00,
@@ -1184,6 +1271,8 @@
       ticker: 'VT', name: 'Vanguard Total World Stock ETF',
       units: 200, currentPrice: 118.40, currency: 'USD',
       account: 'Demo', quoteType: 'ETF',
+      /* Country split: Schwab top 10 countries, accessed 4 Dec 2026 */
+      countryWeightings: { 'United States': 62.21, 'Japan': 5.81, 'Taiwan': 3.15, 'Canada': 3.04, 'United Kingdom': 3.03, 'China': 2.50, 'Switzerland': 2.23, 'South Korea': 2.11, 'Germany': 1.74, 'France': 1.67, 'Other': 12.51 },
       sectorWeightings: {
         'Technology': 25.5, 'Financials': 16.2, 'Industrials': 11.8,
         'Healthcare': 10.5, 'Consumer Discretionary': 9.8, 'Communications': 7.8,
@@ -1207,6 +1296,7 @@
       ticker: 'VOO', name: 'Vanguard S&P 500 ETF',
       units: 20, currentPrice: 548.60, currency: 'USD',
       account: 'Demo', quoteType: 'ETF',
+      countryWeightings: { 'United States': 100 }, /* S&P 500 */
       sectorWeightings: {
         'Technology': 32.8, 'Communications': 8.9, 'Financials': 13.4,
         'Healthcare': 11.5, 'Consumer Discretionary': 10.2, 'Industrials': 8.7,
@@ -1230,6 +1320,8 @@
       ticker: 'IEMG', name: 'iShares Core MSCI Emerging Markets ETF',
       units: 150, currentPrice: 54.20, currency: 'USD',
       account: 'Demo', quoteType: 'ETF',
+      /* Country split: MSCI EM IMI via iShares Core MSCI EM (P&I ETF data, accessed 4 Dec 2026) */
+      countryWeightings: { 'Taiwan': 27.33, 'South Korea': 19.90, 'China': 16.96, 'India': 12.48, 'Other': 23.32 },
       sectorWeightings: {
         'Technology': 24.8, 'Financials': 22.3, 'Consumer Discretionary': 13.1,
         'Communications': 7.5, 'Materials': 7.8, 'Industrials': 7.2,
@@ -1253,6 +1345,7 @@
       ticker: 'VDC', name: 'Vanguard Consumer Staples ETF',
       units: 30, currentPrice: 198.40, currency: 'USD',
       account: 'Demo', quoteType: 'ETF',
+      countryWeightings: { 'United States': 100 }, /* US consumer staples */
       sectorWeightings: { 'Consumer Staples': 100.0 },
       topHoldings: [
         { symbol: 'PG',   name: 'Procter & Gamble Co',         pct: 14.82 },
@@ -1435,6 +1528,7 @@
         h.quoteType = 'ETF';
         if (!h.sectorWeightings && fb.sectorWeightings) h.sectorWeightings = fb.sectorWeightings;
         if (!h.topHoldings      && fb.topHoldings)      h.topHoldings      = fb.topHoldings;
+        if (!h.countryWeightings && fb.countryWeightings) h.countryWeightings = fb.countryWeightings;
       }
       return holdings;
     } catch { return []; }
@@ -1498,23 +1592,112 @@
       .sort((a, b) => b.value - a.value);
   }
 
-  function calcCurrencyBreakdown(holdings) {
-    const excluded = loadExcluded();
-    const total = holdings.reduce((s, h) => {
-      if (excluded.has(h.ticker)) return s;
-      return s + toBase(h.units * h.currentPrice, h.currency);
-    }, 0);
-    if (!total) return [];
-    const groups = {};
-    for (const h of holdings) {
-      if (excluded.has(h.ticker)) continue;
-      const c = h.currency || 'USD';
-      groups[c] = (groups[c] || 0) + toBase(h.units * h.currentPrice, h.currency);
-    }
-    return Object.entries(groups)
-      .map(([name, value]) => ({ name, percentage: parseFloat(((value / total) * 100).toFixed(1)) }))
-      .sort((a, b) => b.percentage - a.percentage);
+  /* ── Currency exposure: flow from bought-in currency to underlying currency ── */
+  const FX_COLORS = { ZAR: '#3fb950', USD: '#1f6feb', EUR: '#a371f7', GBP: '#ffa657', JPY: '#ff7b72',
+    TWD: '#56b6c2', KRW: '#e5c07b', CNY: '#f78166', INR: '#d29922', CAD: '#e06c75', CHF: '#c678dd',
+    AUD: '#21b2a6', HKD: '#d19a66', Other: '#6e7681', Unknown: Lookthrough.UNKNOWN_COLOR };
+  const fxColor = (c, i) => FX_COLORS[c] || COLORS[(i + 7) % COLORS.length];
+  const CURRENCY_NAMES = { ZAR: 'rand', USD: 'US dollar', EUR: 'euro', GBP: 'pound', JPY: 'yen', AUD: 'Australian dollar', CAD: 'Canadian dollar', CHF: 'Swiss franc' };
+  let fxLast = null;
+
+  // Underlying currencies under 2% fold into Other so the labels stay readable
+  function fxFold(groups, flows, minPct = 3) {
+    const keep = new Set(groups.filter(g => g.percentage >= minPct || g.name === 'Unknown').map(g => g.name));
+    const map = n => (keep.has(n) ? n : 'Other');
+    const merge = (list, keyFn) => {
+      const out = {};
+      for (const x of list) { const k = keyFn(x); out[k] = out[k] ? { ...out[k], value: out[k].value + x.value } : { ...x, value: x.value }; }
+      return Object.values(out);
+    };
+    const total = groups.reduce((s, g) => s + g.value, 0);
+    const rank = n => (n === 'Unknown' ? 2 : n === 'Other' ? 1 : 0);
+    const g2 = merge(groups.map(g => ({ ...g, name: map(g.name) })), g => g.name)
+      .map(g => ({ ...g, percentage: parseFloat((g.value / total * 100).toFixed(1)) }))
+      .sort((a, b) => rank(a.name) - rank(b.name) || b.value - a.value);
+    const f2 = merge(flows.map(f => ({ ...f, to: map(f.to) })), f => `${f.from}>${f.to}`);
+    return { groups: g2, flows: f2 };
   }
+
+  function renderFxFlow(svg, trading, underlying, flows) {
+    const W = 560, H = 300, top = 34, gap = 8, barW = 14, xL = 118, xR = W - 118 - barW;
+    const total = trading.reduce((s, g) => s + g.value, 0);
+    const layout = (groups) => {
+      const usable = H - top - 6 - gap * (groups.length - 1);
+      let y = top;
+      return groups.map(g => { const h = Math.max(2, g.value / total * usable); const n = { ...g, y, h, used: 0 }; y += h + gap; return n; });
+    };
+    const L = layout(trading), R = layout(underlying);
+    const byName = arr => Object.fromEntries(arr.map(n => [n.name, n]));
+    const LN = byName(L), RN = byName(R);
+    const order = Object.fromEntries(underlying.map((g, i) => [g.name, i]));
+    const lorder = Object.fromEntries(trading.map((g, i) => [g.name, i]));
+    const scale = n => n.h / n.value;
+    const sortedForLeft = [...flows].sort((a, b) => lorder[a.from] - lorder[b.from] || order[a.to] - order[b.to]);
+    const ribbons = [];
+    for (const f of sortedForLeft) ribbons.push({ f, y0: 0 });
+    // Left offsets in left order, right offsets in right order
+    for (const r of ribbons) { const n = LN[r.f.from]; r.h0 = r.f.value * scale(n); r.y0 = n.y + n.used; n.used += r.h0; }
+    [...ribbons].sort((a, b) => order[a.f.to] - order[b.f.to] || lorder[a.f.from] - lorder[b.f.from])
+      .forEach(r => { const n = RN[r.f.to]; r.h1 = r.f.value * scale(n); r.y1 = n.y + n.used; n.used += r.h1; });
+
+    const pct = v => `${(v / total * 100).toFixed(v / total < 0.1 ? 1 : 0)}%`;
+    const x0 = xL + barW, x1 = xR, mx = (x0 + x1) / 2;
+    const path = r => `M${x0},${r.y0} C${mx},${r.y0} ${mx},${r.y1} ${x1},${r.y1} L${x1},${r.y1 + r.h1} C${mx},${r.y1 + r.h1} ${mx},${r.y0 + r.h0} ${x0},${r.y0 + r.h0} Z`;
+    const label = (n, side, i) => {
+      if (n.h < 9) return '';
+      const x = side === 'L' ? xL - 10 : xR + barW + 10, anchor = side === 'L' ? 'end' : 'start';
+      const cy = n.y + n.h / 2;
+      return `<text x="${x}" y="${cy - 1}" text-anchor="${anchor}" fill="#e6edf3" font-size="13" font-weight="600">${n.name}</text>` +
+        (n.h >= 26 ? `<text x="${x}" y="${cy + 14}" text-anchor="${anchor}" fill="#8b949e" font-size="11.5">${pct(n.value)}</text>`
+                   : `<text x="${x + (side === 'L' ? -46 : 46)}" y="${cy - 1}" text-anchor="${anchor}" fill="#8b949e" font-size="11.5">${pct(n.value)}</text>`);
+    };
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML =
+      `<text x="${xL + barW / 2}" y="16" text-anchor="middle" fill="#8b949e" font-size="11" font-weight="600" letter-spacing="0.08em">BOUGHT IN</text>` +
+      `<text x="${xR + barW / 2}" y="16" text-anchor="middle" fill="#79c0ff" font-size="11" font-weight="600" letter-spacing="0.08em">REALLY EXPOSED TO</text>` +
+      ribbons.map(r => `<path class="fx-ribbon" d="${path(r)}" fill="${fxColor(r.f.to, order[r.f.to])}" opacity="0.5"><title>${r.f.from} → ${r.f.to}: ${pct(r.f.value)} of your portfolio</title></path>`).join('') +
+      L.map((n, i) => `<rect x="${xL}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Bought in ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'L', i)).join('') +
+      R.map((n, i) => `<rect x="${xR}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Exposed to ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'R', i)).join('');
+  }
+
+  function renderFxSim() {
+    if (!fxLast) return;
+    const move = parseInt(document.getElementById('fx-move').value, 10);
+    const { foreignPct, changePct, changeValue } = Lookthrough.currencyMoveImpact(fxLast.underlying, baseCurrency, move);
+    const name = CURRENCY_NAMES[baseCurrency] || baseCurrency;
+    const out = document.getElementById('fx-sim-out');
+    if (!foreignPct) { out.innerHTML = `All of your money moves with the ${name}, so currency moves don't change its value in ${baseCurrency}.`; return; }
+    const dir = move > 0 ? `weakens ${move}%` : move < 0 ? `strengthens ${-move}%` : 'stays the same';
+    const cls = changeValue > 0 ? 'fx-up' : changeValue < 0 ? 'fx-down' : '';
+    const sign = changeValue > 0 ? '+' : changeValue < 0 ? '−' : '';
+    out.innerHTML = `If the ${name} ${dir} against other currencies, your portfolio is worth about ` +
+      `<b class="${cls}">${sign}${(CURRENCY_SYMBOLS[baseCurrency] || baseCurrency + ' ')}${Math.round(Math.abs(changeValue)).toLocaleString()}</b> <span class="${cls}">(${sign}${Math.abs(changePct).toFixed(1)}%)</span>, ` +
+      `because ${foreignPct}% of it moves with other currencies. Share prices unchanged.`;
+  }
+  document.getElementById('fx-move').addEventListener('input', renderFxSim);
+
+  function renderCurrencyExposure(holdings) {
+    const card = document.getElementById('fx-card');
+    const fx = Lookthrough.calcCurrencyExposure(holdings, lookthroughOpts());
+    if (!fx.total) { card.style.display = 'none'; fxLast = null; return; }
+    card.style.display = 'block';
+    fxLast = fx;
+    const folded = fxFold(fx.underlying, fx.flows);
+    renderFxFlow(document.getElementById('fx-flow'), fx.trading, folded.groups, folded.flows);
+    document.getElementById('fx-base-name').textContent = CURRENCY_NAMES[baseCurrency] || baseCurrency;
+    // Full list, including the small currencies folded into Other in the drawing
+    const chips = fx.underlying.filter(g => g.percentage >= 0.5 || g.name === 'Unknown');
+    document.getElementById('fx-chips').innerHTML = chips.length > folded.groups.length || chips.length > 3
+      ? `<div class="fx-chips-h">Really exposed to, in full</div><div class="fx-chip-list">` +
+        chips.map((g, i) => `<span class="fx-chip"><i style="background:${fxColor(g.name, i)}"></i>${g.name}${CURRENCY_NAMES[g.name] ? ` (${CURRENCY_NAMES[g.name]})` : ''} <span>${g.percentage}%</span></span>`).join('') +
+        `</div>` : '';
+    document.getElementById('fx-note').textContent = [
+      fx.coveragePct < 100 && `We know where ${fx.coveragePct}% of your money sits. "Unknown" is funds we don't have country data for yet.`,
+      'Based on where companies are based, not where they earn their money (Naspers counts as rand). Not financial advice.',
+    ].filter(Boolean).join(' ');
+    renderFxSim();
+  }
+
 
   // Sector look-through and top holdings live in /lookthrough.js (shared with the tests)
   const lookthroughOpts = () => ({
@@ -2018,16 +2201,7 @@
     renderChart('assetChart',      assetGroups);  renderLegend('asset-legend',       assetGroups);
     renderChart('trueSectorChart', sectorGroups); renderLegend('true-sector-legend', sectorGroups);
 
-    const currencyGroups  = calcCurrencyBreakdown(holdings);
-    const currencyCard    = document.getElementById('currency-chart-card');
-    if (currencyGroups.length > 1) {
-      currencyCard.style.display = 'block';
-      renderChart('currencyChart', currencyGroups);
-      renderLegend('currency-legend', currencyGroups);
-    } else {
-      currencyCard.style.display = 'none';
-      if (charts['currencyChart']) { charts['currencyChart'].destroy(); delete charts['currencyChart']; }
-    }
+    renderCurrencyExposure(holdings);
 
     renderTopHoldings(calcTopHoldings(holdings));
 

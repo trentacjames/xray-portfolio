@@ -77,3 +77,54 @@ test('baseTicker strips exchange suffixes only', () => {
   assert.equal(baseTicker('BRK.B'), 'BRK');       // known simplification, documented
   assert.equal(baseTicker('AAPL'), 'AAPL');
 });
+
+const { calcCurrencyExposure, currencyMoveImpact, currencyOfCountry } = require('../public/lookthrough');
+
+test('a rand ETF holding US companies is ZAR when bought, mostly USD underneath', () => {
+  const stxndq = { ticker: 'STXNDQ.JO', quoteType: 'ETF', units: 36.66, currentPrice: 272.74, currency: 'ZAR',
+    countryWeightings: { 'United States': 97.44, Other: 2.56 } };
+  const cash = { ticker: 'CASH-ZAR', quoteType: 'CASH', units: 10000, currentPrice: 1, currency: 'ZAR' };
+  const r = calcCurrencyExposure([stxndq, cash], opts());
+  assert.deepEqual(r.trading.map(g => [g.name, g.percentage]), [['ZAR', 100]]);
+  assert.deepEqual(r.underlying.map(g => g.name), ['ZAR', 'USD', 'Other']);
+  assert.equal(r.underlying.find(g => g.name === 'USD').percentage, 48.7);
+  assert.equal(r.coveragePct, 100);
+  // Every rand flows somewhere: flows add up to the whole portfolio
+  assert.equal(Math.round(r.flows.reduce((s, f) => s + f.value, 0)), Math.round(r.total));
+  assert.ok(r.flows.some(f => f.from === 'ZAR' && f.to === 'USD'));
+});
+
+test('shares use their country, funds without data are Unknown and listed last', () => {
+  const tsm = { ticker: 'TSM', quoteType: 'EQUITY', units: 1, currentPrice: 100, currency: 'USD', country: 'Taiwan' };
+  const nodata = { ticker: 'XYZ', quoteType: 'ETF', units: 1, currentPrice: 100, currency: 'USD' };
+  const vt = { ticker: 'VT', quoteType: 'ETF', units: 2, currentPrice: 100, currency: 'USD',
+    countryWeightings: { 'United States': 62.21, Japan: 5.81, Taiwan: 3.15, Other: 28.83 } };
+  const r = calcCurrencyExposure([tsm, nodata, vt], opts());
+  assert.equal(r.underlying.at(-1).name, 'Unknown');
+  assert.equal(r.underlying.at(-2).name, 'Other');
+  assert.equal(r.coveragePct, 75);
+  assert.equal(r.underlying.find(g => g.name === 'TWD').percentage, 26.6); // 100 + 3.15% of 200, of 400
+});
+
+test('currencyWeightings override countries (e.g. a hedged fund)', () => {
+  const hedged = { ticker: 'H', quoteType: 'ETF', units: 1, currentPrice: 100, currency: 'ZAR',
+    countryWeightings: { 'United States': 100 }, currencyWeightings: { ZAR: 100 } };
+  assert.deepEqual(calcCurrencyExposure([hedged], opts()).underlying.map(g => g.name), ['ZAR']);
+});
+
+test('country names map to currencies, with common aliases', () => {
+  assert.equal(currencyOfCountry('United States'), 'USD');
+  assert.equal(currencyOfCountry('USA'), 'USD');
+  assert.equal(currencyOfCountry('Republic of Korea'), 'KRW');
+  assert.equal(currencyOfCountry('Netherlands'), 'EUR');
+  assert.equal(currencyOfCountry('Narnia'), 'Other');
+  assert.equal(currencyOfCountry(''), null);
+});
+
+test('a weaker rand lifts the foreign part of the portfolio', () => {
+  const underlying = [{ name: 'USD', value: 9744 }, { name: 'ZAR', value: 10256 }, { name: 'Unknown', value: 0 }];
+  const r = currencyMoveImpact(underlying, 'ZAR', 10);
+  assert.equal(r.foreignPct, 48.7);
+  assert.equal(r.changePct, 4.87);
+  assert.equal(Math.round(r.changeValue), 974);
+});

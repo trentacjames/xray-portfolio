@@ -118,5 +118,114 @@
       .slice(0, limit);
   }
 
-  return { calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, UNKNOWN, UNKNOWN_COLOR };
+
+  /* ── Currency exposure ─────────────────────────────────────────────── */
+
+  // Company country -> the currency its value moves with. Stable, so fine to keep in code.
+  const EURO = ['Austria', 'Belgium', 'Croatia', 'Cyprus', 'Estonia', 'Finland', 'France', 'Germany', 'Greece',
+    'Ireland', 'Italy', 'Latvia', 'Lithuania', 'Luxembourg', 'Malta', 'Netherlands', 'Portugal', 'Slovakia',
+    'Slovenia', 'Spain'];
+  const COUNTRY_CURRENCY = {
+    'United States': 'USD', 'South Africa': 'ZAR', 'United Kingdom': 'GBP', 'Japan': 'JPY', 'Canada': 'CAD',
+    'Switzerland': 'CHF', 'Australia': 'AUD', 'China': 'CNY', 'Hong Kong': 'HKD', 'Taiwan': 'TWD',
+    'South Korea': 'KRW', 'India': 'INR', 'Brazil': 'BRL', 'Mexico': 'MXN', 'Saudi Arabia': 'SAR',
+    'Singapore': 'SGD', 'Sweden': 'SEK', 'Denmark': 'DKK', 'Norway': 'NOK', 'Israel': 'ILS',
+    'Indonesia': 'IDR', 'Malaysia': 'MYR', 'Thailand': 'THB', 'Poland': 'PLN', 'New Zealand': 'NZD',
+    'United Arab Emirates': 'AED', 'Turkey': 'TRY', 'Chile': 'CLP', 'Philippines': 'PHP',
+    ...Object.fromEntries(EURO.map(c => [c, 'EUR'])),
+  };
+  const COUNTRY_ALIASES = {
+    'us': 'United States', 'usa': 'United States', 'united states of america': 'United States',
+    'uk': 'United Kingdom', 'britain': 'United Kingdom', 'great britain': 'United Kingdom',
+    'korea': 'South Korea', 'republic of korea': 'South Korea', 'korea (the republic of)': 'South Korea',
+    'taiwan (province of china)': 'Taiwan', 'uae': 'United Arab Emirates', 'sa': 'South Africa',
+  };
+  const OTHER = 'Other';
+
+  function currencyOfCountry(country) {
+    const raw = String(country || '').trim();
+    if (!raw) return null;
+    const name = COUNTRY_ALIASES[raw.toLowerCase()] || raw;
+    return COUNTRY_CURRENCY[name] || OTHER;
+  }
+
+  /* Where a holding's value sits by currency, as [currency, share 0..1] pairs.
+     Cash: its own currency. Shares: the company's country. Funds: their
+     country split. No data: Unknown. A fund can also give currencyWeightings
+     directly (e.g. a currency-hedged fund). */
+  function underlyingSplit(h) {
+    if (h.quoteType === 'CASH') return [[h.currency || UNKNOWN, 1]];
+    const direct = h.currencyWeightings;
+    const countries = h.countryWeightings;
+    const weights = direct
+      ? Object.entries(direct)
+      : countries
+        ? Object.entries(countries).map(([c, pct]) => [currencyOfCountry(c) || OTHER, pct])
+        : null;
+    if (weights) {
+      const sum = weights.reduce((s, [, v]) => s + (v > 0 ? v : 0), 0);
+      if (sum > 0) {
+        const out = {};
+        for (const [cur, v] of weights) if (v > 0) out[cur] = (out[cur] || 0) + v / sum;
+        return Object.entries(out);
+      }
+    }
+    if (h.quoteType === 'EQUITY' && h.country) return [[currencyOfCountry(h.country), 1]];
+    return [[UNKNOWN, 1]];
+  }
+
+  /* Both views of currency exposure, plus the flows between them.
+     trading:    the currency each holding is bought in
+     underlying: the currencies the money really moves with
+     flows:      [{ from: trading currency, to: underlying currency, value, pct }]
+     coveragePct: share of the portfolio with underlying data (not Unknown) */
+  function calcCurrencyExposure(holdings, opts) {
+    const rows = included(holdings, opts);
+    const total = rows.reduce((s, h) => s + opts.valueOf(h), 0);
+    const empty = { trading: [], underlying: [], flows: [], coveragePct: 0, total: 0 };
+    if (!(total > 0)) return empty;
+
+    const trading = {}, underlying = {}, flows = {};
+    for (const h of rows) {
+      const value = opts.valueOf(h);
+      if (!(value > 0)) continue;
+      const from = h.currency || UNKNOWN;
+      trading[from] = (trading[from] || 0) + value;
+      for (const [to, share] of underlyingSplit(h)) {
+        underlying[to] = (underlying[to] || 0) + value * share;
+        const k = `${from}>${to}`;
+        flows[k] = (flows[k] || 0) + value * share;
+      }
+    }
+
+    // Biggest first; Other and Unknown always last
+    const rank = n => (n === UNKNOWN ? 2 : n === OTHER ? 1 : 0);
+    const toGroups = obj => Object.entries(obj)
+      .map(([name, value]) => ({ name, value, percentage: round(value / total * 100, 1) }))
+      .sort((a, b) => rank(a.name) - rank(b.name) || b.value - a.value);
+    return {
+      trading: toGroups(trading),
+      underlying: toGroups(underlying),
+      flows: Object.entries(flows).map(([k, value]) => {
+        const [from, to] = k.split('>');
+        return { from, to, value, pct: round(value / total * 100, 1) };
+      }),
+      coveragePct: round((total - (underlying[UNKNOWN] || 0)) / total * 100, 1),
+      total,
+    };
+  }
+
+  /* Rough change in portfolio value (in the base currency) if the base
+     currency moves by movePct against every other currency, share prices
+     unchanged. Positive movePct = base currency weakens. Unknown is ignored. */
+  function currencyMoveImpact(underlying, baseCurrency, movePct) {
+    const known = underlying.filter(g => g.name !== UNKNOWN);
+    const total = underlying.reduce((s, g) => s + g.value, 0);
+    const foreign = known.filter(g => g.name !== baseCurrency).reduce((s, g) => s + g.value, 0);
+    if (!(total > 0)) return { foreignPct: 0, changePct: 0, changeValue: 0 };
+    const changeValue = foreign * movePct / 100;
+    return { foreignPct: round(foreign / total * 100, 1), changePct: round(changeValue / total * 100, 2), changeValue };
+  }
+
+  return { calcCurrencyExposure, currencyMoveImpact, currencyOfCountry, underlyingSplit, calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, UNKNOWN, UNKNOWN_COLOR };
 });
