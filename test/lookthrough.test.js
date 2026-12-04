@@ -1,0 +1,79 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker } = require('../public/lookthrough');
+
+// Values in the base currency are just units x price in these tests
+const opts = (excluded = []) => ({ excluded: new Set(excluded), valueOf: h => h.units * h.currentPrice });
+const vt = { ticker: 'VT', quoteType: 'ETF', units: 10, currentPrice: 100, currency: 'USD',
+  sectorWeightings: { Technology: 25, Financials: 15, Other: 60 },
+  topHoldings: [{ symbol: 'AAPL', name: 'Apple Inc', pct: 4 }, { symbol: 'MSFT', name: 'Microsoft', pct: 3.5 }] };
+
+test('a share owned directly shows in top holdings even if no ETF holds it', () => {
+  const abc = { ticker: 'ABC', name: 'ABC Corp', quoteType: 'EQUITY', units: 200, currentPrice: 100, currency: 'USD', sector: 'Industrials' };
+  const top = calcTopHoldings([abc, vt], opts());
+  assert.equal(top[0].symbol, 'ABC');
+  assert.equal(top[0].totalPct, 95.24);           // 20,000 of 21,000
+  assert.deepEqual(top[0].routes, ['Direct']);
+  assert.equal(top.find(t => t.symbol === 'AAPL').totalPct, 0.19); // 4.76% x 4%
+});
+
+test('direct and ETF exposure to the same JSE company merge (NPN.JO = NPN)', () => {
+  const npn = { ticker: 'NPN.JO', name: 'Naspers', quoteType: 'EQUITY', units: 1, currentPrice: 500, currency: 'ZAR' };
+  const stx40 = { ticker: 'STX40.JO', quoteType: 'ETF', units: 5, currentPrice: 100, currency: 'ZAR',
+    topHoldings: [{ symbol: 'NPN', name: 'Naspers Ltd', pct: 20 }] };
+  const top = calcTopHoldings([npn, stx40], opts());
+  assert.equal(top.length, 1);
+  assert.equal(top[0].symbol, 'NPN.JO');          // the ticker the user holds
+  assert.deepEqual(top[0].routes.sort(), ['Direct', 'STX40.JO']);
+  assert.equal(top[0].directPct, 50);
+  assert.equal(top[0].indirectPct, 10);
+  assert.equal(top[0].totalPct, 60);
+});
+
+test('top holdings respect exclusions and the limit', () => {
+  const shares = Array.from({ length: 20 }, (_, i) => ({ ticker: `S${i}`, quoteType: 'EQUITY', units: 1, currentPrice: i + 1, currency: 'USD' }));
+  assert.equal(calcTopHoldings(shares, opts()).length, 15);
+  assert.ok(!calcTopHoldings(shares, opts(['S19'])).some(t => t.symbol === 'S19'));
+  assert.deepEqual(calcTopHoldings([], opts()), []);
+});
+
+test('holdings with no sector data become "Unknown" instead of inflating the rest', () => {
+  const stxndq = { ticker: 'STXNDQ.JO', quoteType: 'ETF', units: 50, currentPrice: 100, currency: 'ZAR', sectorWeightings: { Technology: 54, Communications: 46 } };
+  const stx40 = { ticker: 'STX40.JO', quoteType: 'ETF', units: 50, currentPrice: 100, currency: 'ZAR' }; // no data
+  const r = calcSectorExposure([stxndq, stx40], opts());
+  assert.equal(r.sector.Technology, 27);          // not 54
+  assert.equal(r.sector.Unknown, 50);
+  assert.equal(r.coveragePct, 50);
+  assert.deepEqual(Object.keys(r.sector).at(-1), 'Unknown');
+});
+
+test('cash is left out of sectors but reported; split is scaled per holding', () => {
+  const cash = { ticker: 'CASH-ZAR', quoteType: 'CASH', units: 1000, currentPrice: 1, currency: 'ZAR' };
+  const fund = { ticker: 'F', quoteType: 'ETF', units: 30, currentPrice: 100, currency: 'ZAR', sectorWeightings: { Technology: 45, Energy: 45 } }; // sums to 90
+  const share = { ticker: 'S', quoteType: 'EQUITY', units: 10, currentPrice: 100, currency: 'ZAR', sector: 'Energy' };
+  const r = calcSectorExposure([cash, fund, share], opts());
+  assert.equal(r.cashPct, 20);
+  assert.equal(r.coveragePct, 100);
+  assert.equal(r.sector.Technology, 37.5);        // 1,500 of 4,000 invested
+  assert.equal(r.sector.Energy, 62.5);
+  assert.equal(r.sector.Unknown, undefined);
+});
+
+test('all-cash or empty portfolios give no sectors', () => {
+  const cash = { ticker: 'CASH-ZAR', quoteType: 'CASH', units: 1000, currentPrice: 1, currency: 'ZAR' };
+  assert.deepEqual(calcSectorExposure([cash], opts()).sector, {});
+  assert.deepEqual(calcSectorExposure([], opts()).sector, {});
+});
+
+test('chart groups fold small sectors into Other and keep Unknown separate and grey', () => {
+  const g = sectorGroups({ Technology: 60, Energy: 1, Utilities: 1.5, Unknown: 1 });
+  assert.deepEqual(g.map(x => x.name), ['Technology', 'Other', 'Unknown']);
+  assert.equal(g[1].percentage, 2.5);
+  assert.ok(g[2].color);
+});
+
+test('baseTicker strips exchange suffixes only', () => {
+  assert.equal(baseTicker('npn.jo'), 'NPN');
+  assert.equal(baseTicker('BRK.B'), 'BRK');       // known simplification, documented
+  assert.equal(baseTicker('AAPL'), 'AAPL');
+});

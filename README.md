@@ -27,7 +27,9 @@ No sign-up. Your portfolio is saved in your browser.
 
 ## How it's built
 
-- **Front end** (`public/index.html`): HTML, CSS, JavaScript and Chart.js. Stores your portfolio in the browser and does all the look-through maths.
+- **Front end** (`public/index.html`): HTML, CSS, JavaScript and Chart.js. Stores your portfolio in the browser and draws the charts. The look-through maths lives in `public/lookthrough.js`, which the tests also load:
+  - **Sector exposure** uses each fund's published sector split, weighted by its share of your invested money (cash excluded). Holdings with no sector data show as **Unknown**, so the other sectors are not inflated.
+  - **Top underlying holdings** add up each fund's top holdings plus every share you own directly. `NPN.JO` held directly and `NPN` inside a fund count as the same company.
 - **Server** (`src/`): Node.js and Express. Fetches market data from Yahoo Finance and handles statement uploads. Stores nothing.
 
 ```mermaid
@@ -47,6 +49,7 @@ flowchart LR
 
 ```
 public/index.html   front end
+public/lookthrough.js  sector and top-holdings maths (shared with tests)
 src/server.js       market-data API
 src/extract/        statement upload: access code, file checks, PDF text, Claude, checks, ticker matching
 scripts/            eval-extract.js: compare screenshot vs PDF accuracy on your own statements (local only)
@@ -103,6 +106,7 @@ For statement upload, set `ANTHROPIC_API_KEY` and `XRAY_UPLOAD_CODE` first. Opti
 - [x] Live price refresh on page load
 - [x] PDF statement upload with AI extraction and checks
 - [x] Heat map of top underlying holdings
+- [x] Honest sector chart (Unknown slice) and direct shares always in top holdings
 - [x] Welcome panel for new visitors
 - [x] Screenshot and scanned-statement upload, with fractional units worked out from value and price
 

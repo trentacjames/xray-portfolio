@@ -293,6 +293,8 @@
       justify-content: center; color: #484f58; font-size: 0.78rem; text-align: center;
     }
     .legend { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+    .chart-note { font-size: 0.7rem; color: #8b949e; margin-top: 12px; line-height: 1.5; }
+    .chart-note:empty { display: none; }
     .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; }
     .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .legend-name { flex: 1; color: #c9d1d9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -773,6 +775,7 @@
           </div>
           <div class="legend" id="true-sector-legend"></div>
         </div>
+        <div class="chart-note" id="true-sector-note"></div>
       </div>
       <div class="chart-card" id="currency-chart-card" style="display:none">
         <h2>Currency Exposure</h2>
@@ -790,7 +793,7 @@
     <div id="limited-data-notice" style="display:none">
       <div id="limited-data-section" style="display:none">
         <span style="color:#484f58">&#9888;</span>
-        Limited classification data &mdash; excluded from charts:
+        No sector data yet &mdash; shown as &ldquo;Unknown&rdquo; in sector exposure:
         <span id="limited-data-tickers" style="color:#c9d1d9; font-family:'SF Mono','Fira Code',monospace;"></span>
       </div>
       <div id="user-excluded-section" style="display:none">
@@ -973,6 +976,7 @@
   </div>
 </div>
 
+<script src="/lookthrough.js"></script>
 <script>
   const COLORS = [
     '#1f6feb', '#3fb950', '#d29922', '#f78166',
@@ -1483,7 +1487,8 @@
     const groups = {};
     for (const h of holdings) {
       if (excluded.has(h.ticker)) continue;
-      if (hasLimitedData(h)) continue;
+      // Asset class only needs the holding's type; region needs classification data
+      if (key !== 'assetClass' && hasLimitedData(h)) continue;
       const k = key === 'assetClass' ? getAssetClass(h) : getRegion(h);
       if (!k) continue;
       groups[k] = (groups[k] || 0) + toBase(h.units * h.currentPrice, h.currency);
@@ -1511,41 +1516,13 @@
       .sort((a, b) => b.percentage - a.percentage);
   }
 
-  function calcLookthrough(holdings) {
-    const excluded = loadExcluded();
-    const total = holdings.reduce((s, h) => s + toBase(h.units * h.currentPrice, h.currency), 0);
-    if (!total) return { sector: {} };
-    const sector = {};
-    for (const h of holdings) {
-      if (excluded.has(h.ticker)) continue;
-      const w = toBase(h.units * h.currentPrice, h.currency) / total;
-      const sectorData = h.sectorWeightings || (h.sector ? { [h.sector]: 100 } : null);
-      if (sectorData) {
-        for (const [k, pct] of Object.entries(sectorData))
-          sector[k] = (sector[k] || 0) + w * pct;
-      }
-    }
-    const sum = Object.values(sector).reduce((s, v) => s + v, 0);
-    if (!sum) return { sector: {} };
-    return {
-      sector: Object.fromEntries(
-        Object.entries(sector)
-          .map(([k, v]) => [k, parseFloat((v / sum * 100).toFixed(1))])
-          .sort((a, b) => b[1] - a[1])
-      ),
-    };
-  }
-
-  function lookthroughToGroups(obj, threshold = 2) {
-    let other = 0;
-    const groups = [];
-    for (const [name, pct] of Object.entries(obj)) {
-      if (pct >= threshold) groups.push({ name, percentage: pct });
-      else other += pct;
-    }
-    if (other > 0) groups.push({ name: 'Other', percentage: parseFloat(other.toFixed(1)) });
-    return groups;
-  }
+  // Sector look-through and top holdings live in /lookthrough.js (shared with the tests)
+  const lookthroughOpts = () => ({
+    excluded: loadExcluded(),
+    valueOf: h => toBase(h.units * h.currentPrice, h.currency),
+  });
+  const calcLookthrough = holdings => Lookthrough.calcSectorExposure(holdings, lookthroughOpts());
+  const lookthroughToGroups = sector => Lookthrough.sectorGroups(sector);
 
   /* ── Charts ── */
   const charts = {};
@@ -1575,7 +1552,7 @@
         labels: groups.map(g => g.name),
         datasets: [{
           data: groups.map(g => g.percentage),
-          backgroundColor: groups.map((_, i) => getColor(i)),
+          backgroundColor: groups.map((g, i) => g.color || getColor(i)),
           borderWidth: 0,
           hoverOffset: 6,
         }],
@@ -1586,7 +1563,7 @@
   function renderLegend(id, groups) {
     document.getElementById(id).innerHTML = (groups || []).map((g, i) => `
       <div class="legend-item">
-        <div class="legend-dot" style="background:${getColor(i)}"></div>
+        <div class="legend-dot" style="background:${g.color || getColor(i)}"></div>
         <span class="legend-name">${g.name}</span>
         <span class="legend-pct">${g.percentage}%</span>
       </div>
@@ -1673,41 +1650,7 @@
   }
 
   /* ── Top underlying holdings ── */
-  function calcTopHoldings(holdings) {
-    const excluded = loadExcluded();
-    const total    = holdings.reduce((s, h) => s + toBase(h.units * h.currentPrice, h.currency), 0);
-    if (!total) return [];
-
-    const agg = {};
-    for (const h of holdings) {
-      if (excluded.has(h.ticker) || !h.topHoldings?.length) continue;
-      const w = toBase(h.units * h.currentPrice, h.currency) / total;
-      for (const th of h.topHoldings) {
-        const key = th.symbol || th.name;
-        if (!agg[key]) agg[key] = { symbol: th.symbol, name: th.name, indirectPct: 0, directPct: 0, routes: [] };
-        agg[key].indirectPct += w * th.pct;
-        if (!agg[key].routes.includes(h.ticker)) agg[key].routes.push(h.ticker);
-      }
-    }
-
-    for (const h of holdings) {
-      if (excluded.has(h.ticker) || h.quoteType !== 'EQUITY') continue;
-      if (agg[h.ticker]) {
-        agg[h.ticker].directPct = toBase(h.units * h.currentPrice, h.currency) / total * 100;
-        if (!agg[h.ticker].routes.includes('Direct')) agg[h.ticker].routes.push('Direct');
-      }
-    }
-
-    return Object.values(agg)
-      .map(x => ({
-        ...x,
-        indirectPct: parseFloat(x.indirectPct.toFixed(2)),
-        directPct:   parseFloat(x.directPct.toFixed(2)),
-        totalPct:    parseFloat((x.indirectPct + x.directPct).toFixed(2)),
-      }))
-      .sort((a, b) => b.totalPct - a.totalPct)
-      .slice(0, 15);
-  }
+  const calcTopHoldings = holdings => Lookthrough.calcTopHoldings(holdings, lookthroughOpts());
 
   /* Heat map (default) and list view of the top 15 underlying holdings.
      Tile size = estimated % of portfolio; colour = number of routes (ETFs + direct). */
@@ -1847,7 +1790,8 @@
     const excluded  = loadExcluded();
     const total     = holdings.reduce((s, h) => s + toBase(h.units * h.currentPrice, h.currency), 0);
 
-    const direct = holdings.find(h => h.ticker === symbol && h.quoteType === 'EQUITY');
+    const key = Lookthrough.baseTicker(symbol);
+    const direct = holdings.find(h => h.quoteType === 'EQUITY' && Lookthrough.baseTicker(h.ticker) === key);
     const directPct = (direct && total)
       ? parseFloat((toBase(direct.units * direct.currentPrice, direct.currency) / total * 100).toFixed(2))
       : 0;
@@ -1855,7 +1799,7 @@
     const owners = [];
     for (const h of holdings) {
       if (!h.topHoldings?.length) continue;
-      const match = h.topHoldings.find(th => th.symbol === symbol || th.name === stockName);
+      const match = h.topHoldings.find(th => (th.symbol && Lookthrough.baseTicker(th.symbol) === key) || th.name === stockName);
       if (!match) continue;
       const etfWeight = total ? toBase(h.units * h.currentPrice, h.currency) / total : 0;
       owners.push({
@@ -2063,8 +2007,13 @@
     renderPriceStatus(holdings);
 
     const assetGroups  = calcBreakdown(holdings, 'assetClass');
-    const { sector }   = calcLookthrough(holdings);
+    const { sector, coveragePct, cashPct } = calcLookthrough(holdings);
     const sectorGroups = lookthroughToGroups(sector);
+    document.getElementById('true-sector-note').textContent = !sectorGroups.length ? '' : [
+      'Share of your invested money (excluding cash).',
+      coveragePct < 100 && `We have sector data for ${coveragePct}% of it; "Unknown" is the rest.`,
+      cashPct > 0 && `Cash (${cashPct}% of your portfolio) is shown under Asset Class.`,
+    ].filter(Boolean).join(' ');
 
     renderChart('assetChart',      assetGroups);  renderLegend('asset-legend',       assetGroups);
     renderChart('trueSectorChart', sectorGroups); renderLegend('true-sector-legend', sectorGroups);
