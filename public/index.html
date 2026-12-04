@@ -295,36 +295,15 @@
     .legend { flex: 1; display: flex; flex-direction: column; gap: 7px; }
     .chart-note { font-size: 0.7rem; color: #8b949e; margin-top: 12px; line-height: 1.5; }
 
-    /* Currency exposure card */
-    .fx-card {
-      background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px;
-    }
-    .fx-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-    .fx-head h2 { font-size: 0.78rem; font-weight: 600; color: #8b949e; text-transform: uppercase; letter-spacing: 0.08em; margin: 0; }
-    .fx-sub { font-size: 0.72rem; color: #6e7681; }
-    .fx-insight { font-size: 0.92rem; line-height: 1.4; color: #e6edf3; margin-bottom: 8px; }
-    .fx-insight b { font-weight: 700; font-variant-numeric: tabular-nums; }
-    .fx-insight:empty { display: none; }
-    .fx-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: center; }
-    .fx-flow { width: 100%; max-height: 220px; display: block; }
+    /* Currency exposure tile */
+    .fx-flow { width: 100%; height: auto; max-height: 190px; display: block; margin-top: -6px; }
     .fx-flow text { font-family: inherit; }
     .fx-flow .fx-ribbon { transition: opacity .15s; cursor: default; }
     .fx-flow:hover .fx-ribbon { opacity: 0.25; }
     .fx-flow .fx-ribbon:hover { opacity: 0.85 !important; }
-    .fx-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-    .fx-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 0.66rem; color: #c9d1d9; background: #0d1117;
-      border: 1px solid #21262d; border-radius: 20px; padding: 1px 7px; font-variant-numeric: tabular-nums; }
-    .fx-chip i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-    .fx-chip span { color: #8b949e; }
-    .fx-info { display: flex; flex-direction: column; gap: 8px; font-size: 0.76rem; color: #c9d1d9; line-height: 1.45; }
-    .fx-tag { display: inline-block; font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
-      color: #8b949e; border: 1px solid #30363d; border-radius: 20px; padding: 0 7px; margin-right: 6px; }
-    .fx-tag-u { color: #79c0ff; border-color: #1f6feb66; }
-    .fx-gap { background: #0d1117; border: 1px solid #21262d; border-left: 3px solid #1f6feb; border-radius: 6px; padding: 7px 10px; }
-    .fx-gap:empty { display: none; }
-    .fx-gap b { color: #e6edf3; }
-    .fx-note { font-size: 0.64rem; color: #6e7681; line-height: 1.5; margin-top: 8px; }
-    @media (max-width: 900px) { .fx-body { grid-template-columns: 1fr; gap: 12px; } .fx-card { padding: 14px 16px; } }
+    .fx-insight { font-size: 0.76rem; line-height: 1.45; color: #c9d1d9; margin-top: 8px; }
+    .fx-insight b { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .fx-insight:empty { display: none; }
     .chart-note:empty { display: none; }
     .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; }
     .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
@@ -808,28 +787,14 @@
         </div>
         <div class="chart-note" id="true-sector-note"></div>
       </div>
+      <div class="chart-card" id="fx-card" style="display:none">
+        <h2 title="Left: the currency you bought each investment in. Right: where the companies inside are based.">Currency Exposure</h2>
+        <svg id="fx-flow" class="fx-flow" role="img" aria-label="Currency flow from bought-in currency to underlying currency"></svg>
+        <div class="fx-insight" id="fx-insight"></div>
+        <div class="chart-note" id="fx-note"></div>
+      </div>
     </div>
 
-    <!-- Currency exposure: bought-in vs really-exposed-to, side by side -->
-    <section class="fx-card" id="fx-card" style="display:none">
-      <div class="fx-head">
-        <h2>Currency Exposure</h2>
-        <span class="fx-sub">What you bought in vs. what your money really moves with</span>
-      </div>
-      <div class="fx-insight" id="fx-insight"></div>
-      <div class="fx-body">
-        <div class="fx-flow-wrap">
-          <svg id="fx-flow" class="fx-flow" role="img" aria-label="Currency flow from bought-in currency to underlying currency"></svg>
-          <div class="fx-chips" id="fx-chips"></div>
-        </div>
-        <aside class="fx-info">
-          <div class="fx-def"><span class="fx-tag">Bought in</span>The currency you paid in, as on your broker statement.</div>
-          <div class="fx-def"><span class="fx-tag fx-tag-u">Really exposed to</span>Where the companies inside your funds are based.</div>
-          <div class="fx-gap" id="fx-gap"></div>
-        </aside>
-      </div>
-      <div class="fx-note" id="fx-note"></div>
-    </section>
 
     <!-- Exclusions notice -->
     <div id="limited-data-notice" style="display:none">
@@ -1566,7 +1531,7 @@
   let fxLast = null;
 
   // Underlying currencies under 2% fold into Other so the labels stay readable
-  function fxFold(groups, flows, minPct = 3) {
+  function fxFold(groups, flows, minPct = 5) {
     const keep = new Set(groups.filter(g => g.percentage >= minPct || g.name === 'Unknown').map(g => g.name));
     const map = n => (keep.has(n) ? n : 'Other');
     const merge = (list, keyFn) => {
@@ -1584,7 +1549,7 @@
   }
 
   function renderFxFlow(svg, trading, underlying, flows) {
-    const W = 560, H = 220, top = 28, gap = 6, barW = 14, xL = 118, xR = W - 118 - barW;
+    const W = 320, H = 190, top = 22, gap = 5, barW = 11, xL = 64, xR = W - 64 - barW;
     const total = trading.reduce((s, g) => s + g.value, 0);
     const layout = (groups) => {
       const usable = H - top - 6 - gap * (groups.length - 1);
@@ -1608,21 +1573,22 @@
     const pct = v => `${(v / total * 100).toFixed(v / total < 0.1 ? 1 : 0)}%`;
     const x0 = xL + barW, x1 = xR, mx = (x0 + x1) / 2;
     const path = r => `M${x0},${r.y0} C${mx},${r.y0} ${mx},${r.y1} ${x1},${r.y1} L${x1},${r.y1 + r.h1} C${mx},${r.y1 + r.h1} ${mx},${r.y0 + r.h0} ${x0},${r.y0 + r.h0} Z`;
-    const label = (n, side, i) => {
+    const label = (n, side) => {
       if (n.h < 9) return '';
-      const x = side === 'L' ? xL - 10 : xR + barW + 10, anchor = side === 'L' ? 'end' : 'start';
+      const x = side === 'L' ? xL - 6 : xR + barW + 6, anchor = side === 'L' ? 'end' : 'start';
       const cy = n.y + n.h / 2;
-      return `<text x="${x}" y="${cy - 1}" text-anchor="${anchor}" fill="#e6edf3" font-size="13" font-weight="600">${n.name}</text>` +
-        (n.h >= 26 ? `<text x="${x}" y="${cy + 14}" text-anchor="${anchor}" fill="#8b949e" font-size="11.5">${pct(n.value)}</text>`
-                   : `<text x="${x + (side === 'L' ? -46 : 46)}" y="${cy - 1}" text-anchor="${anchor}" fill="#8b949e" font-size="11.5">${pct(n.value)}</text>`);
+      return n.h >= 24
+        ? `<text x="${x}" y="${cy - 2}" text-anchor="${anchor}" fill="#e6edf3" font-size="11.5" font-weight="600">${n.name}</text>` +
+          `<text x="${x}" y="${cy + 11}" text-anchor="${anchor}" fill="#8b949e" font-size="10.5">${pct(n.value)}</text>`
+        : `<text x="${x}" y="${cy + 4}" text-anchor="${anchor}" fill="#e6edf3" font-size="10.5"><tspan font-weight="600">${n.name}</tspan> <tspan fill="#8b949e">${pct(n.value)}</tspan></text>`;
     };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML =
-      `<text x="${xL + barW / 2}" y="14" text-anchor="middle" fill="#8b949e" font-size="11" font-weight="600" letter-spacing="0.08em">BOUGHT IN</text>` +
-      `<text x="${xR + barW / 2}" y="14" text-anchor="middle" fill="#79c0ff" font-size="11" font-weight="600" letter-spacing="0.08em">REALLY EXPOSED TO</text>` +
+      `<text x="${xL + barW / 2}" y="11" text-anchor="middle" fill="#8b949e" font-size="9" font-weight="600" letter-spacing="0.06em">BOUGHT IN</text>` +
+      `<text x="${xR + barW / 2}" y="11" text-anchor="middle" fill="#79c0ff" font-size="9" font-weight="600" letter-spacing="0.06em">REALLY IN</text>` +
       ribbons.map(r => `<path class="fx-ribbon" d="${path(r)}" fill="${fxColor(r.f.to, order[r.f.to])}" opacity="0.5"><title>${r.f.from} → ${r.f.to}: ${pct(r.f.value)} of your portfolio</title></path>`).join('') +
-      L.map((n, i) => `<rect x="${xL}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Bought in ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'L', i)).join('') +
-      R.map((n, i) => `<rect x="${xR}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Exposed to ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'R', i)).join('');
+      L.map((n, i) => `<rect x="${xL}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Bought in ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'L')).join('') +
+      R.map((n, i) => `<rect x="${xR}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Exposed to ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'R')).join('');
   }
 
 
@@ -1634,28 +1600,16 @@
     fxLast = fx;
     const folded = fxFold(fx.underlying, fx.flows);
     renderFxFlow(document.getElementById('fx-flow'), fx.trading, folded.groups, folded.flows);
-    // Full list, including the small currencies folded into Other in the drawing
-    const chips = fx.underlying.filter(g => g.percentage >= 0.5 || g.name === 'Unknown');
-    document.getElementById('fx-chips').innerHTML = chips.length > folded.groups.length || chips.length > 3
-      ? chips.map((g, i) => `<span class="fx-chip"><i style="background:${fxColor(g.name, i)}"></i>${g.name} <span>${g.percentage}%</span></span>`).join('')
-      : '';
-    const gapEx = Lookthrough.biggestCurrencyGap(holdings, lookthroughOpts());
-    const curName = c => CURRENCY_NAMES[c] ? `the ${CURRENCY_NAMES[c]}` : c;
-    document.getElementById('fx-gap').innerHTML = gapEx
-      ? `For example, your <b>${thEsc(gapEx.holding.name || displayTicker(gapEx.holding.ticker))}</b> ` +
-        `(${(CURRENCY_SYMBOLS[baseCurrency] || baseCurrency + ' ')}${Math.round(gapEx.value).toLocaleString()}) was bought in ${gapEx.from}, ` +
-        `but ${gapEx.toPct}% of it moves with ${curName(gapEx.to)}.`
-      : '';
     document.getElementById('fx-note').textContent = [
       fx.coveragePct < 100 && `We know where ${fx.coveragePct}% of your money sits. "Unknown" is funds we don't have country data for yet.`,
-      'Based on where companies are based, not where they earn their money. Not financial advice.',
+      'Right side: where the companies are based, not where they earn.',
     ].filter(Boolean).join(' ');
     // Headline: the gap between what you bought in and what you're really exposed to
     const name = CURRENCY_NAMES[baseCurrency] || baseCurrency;
     const pctOf = (list, c) => (list.find(g => g.name === c) || {}).percentage || 0;
     const bought = pctOf(fx.trading, baseCurrency), real = pctOf(fx.underlying, baseCurrency);
     document.getElementById('fx-insight').innerHTML = Math.abs(bought - real) >= 5
-      ? `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(bought)}%</b> of your money was bought in ${CURRENCY_PLURALS[baseCurrency] || baseCurrency}, but only ` +
+      ? `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(bought)}%</b> bought in ${CURRENCY_PLURALS[baseCurrency] || baseCurrency}, but only ` +
         `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(real)}%</b> really moves with the ${name}.`
       : '';
   }

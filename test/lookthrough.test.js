@@ -121,17 +121,3 @@ test('country names map to currencies, with common aliases', () => {
   assert.equal(currencyOfCountry(''), null);
 });
 
-
-test('biggest currency gap picks the most money bought in one currency but held in another', () => {
-  const { biggestCurrencyGap } = require('../public/lookthrough');
-  const stxndq = { ticker: 'STXNDQ.JO', name: 'Satrix Nasdaq 100 ETF', quoteType: 'ETF', units: 700, currentPrice: 272.74, currency: 'ZAR',
-    countryWeightings: { 'United States': 97.44, Other: 2.56 } };
-  const voo = { ticker: 'VOO', quoteType: 'ETF', units: 10, currentPrice: 100, currency: 'USD', countryWeightings: { 'United States': 100 } };
-  const cash = { ticker: 'CASH_ZAR', quoteType: 'CASH', units: 1e6, currentPrice: 1, currency: 'ZAR' };
-  const g = biggestCurrencyGap([voo, cash, stxndq], opts());
-  assert.equal(g.holding.ticker, 'STXNDQ.JO');
-  assert.equal(g.from, 'ZAR');
-  assert.equal(g.to, 'USD');
-  assert.equal(g.toPct, 97);
-  assert.equal(biggestCurrencyGap([voo, cash], opts()), null); // no gap: nothing bought in one currency and held in another
-});
