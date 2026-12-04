@@ -123,3 +123,32 @@ test('country names map to currencies, with common aliases', () => {
   assert.equal(currencyOfCountry(''), 'Limited data');
 });
 
+
+test('currency drill-down lists the holdings behind a bar or a ribbon', () => {
+  const { currencyContributors } = require('../public/lookthrough');
+  const stxndq = { ticker: 'STXNDQ.JO', name: 'Satrix Nasdaq 100 ETF', quoteType: 'ETF', units: 100, currentPrice: 100, currency: 'ZAR',
+    countryWeightings: { 'United States': 97.44, Other: 2.56 } };
+  const stx500 = { ticker: 'STX500.JO', name: 'Satrix S&P 500 ETF', quoteType: 'ETF', units: 50, currentPrice: 100, currency: 'ZAR',
+    countryWeightings: { 'United States': 100 } };
+  const aapl = { ticker: 'AAPL', name: 'Apple', quoteType: 'EQUITY', units: 10, currentPrice: 100, currency: 'USD', country: 'United States' };
+  const cash = { ticker: 'CASH_ZAR', name: 'Cash', quoteType: 'CASH', units: 4000, currentPrice: 1, currency: 'ZAR' };
+  const fx = calcCurrencyExposure([stxndq, stx500, aapl, cash], opts());
+
+  // Ribbon: bought in rand, really in dollars
+  const ribbon = currencyContributors(fx, { from: 'ZAR', to: 'USD' });
+  assert.deepEqual(ribbon.rows.map(r => r.ticker), ['STXNDQ.JO', 'STX500.JO']);
+  assert.equal(ribbon.rows[0].shareOfHolding, 97.4);
+  assert.equal(ribbon.rows[1].shareOfHolding, 100);
+  assert.equal(ribbon.pctOfPortfolio, 73.7);         // (9,744 + 5,000) of 20,000
+
+  // Right bar: everything really in dollars, including Apple bought in USD
+  const usd = currencyContributors(fx, { to: 'USD' });
+  assert.deepEqual(usd.rows.map(r => r.ticker), ['STXNDQ.JO', 'STX500.JO', 'AAPL']);
+
+  // Left bar: everything bought in rand
+  assert.deepEqual(currencyContributors(fx, { from: 'ZAR' }).rows.map(r => r.ticker), ['STXNDQ.JO', 'STX500.JO', 'CASH_ZAR']);
+
+  // Limited data: only the part of STXNDQ without a country
+  const limited = currencyContributors(fx, { to: 'Limited data' });
+  assert.deepEqual(limited.rows.map(r => [r.ticker, r.shareOfHolding]), [['STXNDQ.JO', 2.6]]);
+});

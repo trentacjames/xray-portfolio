@@ -193,13 +193,14 @@
     const empty = { trading: [], underlying: [], flows: [], coveragePct: 0, total: 0 };
     if (!(total > 0)) return empty;
 
-    const trading = {}, underlying = {}, flows = {};
+    const trading = {}, underlying = {}, flows = {}, parts = [];
     for (const h of rows) {
       const value = opts.valueOf(h);
       if (!(value > 0)) continue;
       const from = h.currency || LIMITED;
       trading[from] = (trading[from] || 0) + value;
       for (const [to, share] of underlyingSplit(h)) {
+        parts.push({ ticker: h.ticker, name: h.name || h.ticker, quoteType: h.quoteType, from, to, share, value: value * share });
         underlying[to] = (underlying[to] || 0) + value * share;
         const k = `${from}>${to}`;
         flows[k] = (flows[k] || 0) + value * share;
@@ -220,9 +221,38 @@
       }),
       coveragePct: round((total - (underlying[LIMITED] || 0)) / total * 100, 1),
       total,
+      parts, // one entry per holding per underlying currency, for drill-down
+    };
+  }
+
+  /* The holdings behind part of the flow diagram, biggest first.
+     sel: { from } (a bought-in bar), { to } (a really-in bar), or { from, to } (a ribbon).
+     Each row: ticker, name, value, pctOfPortfolio, pctOfSelection, and
+     shareOfHolding (how much of that holding sits in the selected currency). */
+  function currencyContributors(fx, sel) {
+    const match = p => (!sel.from || p.from === sel.from) && (!sel.to || p.to === sel.to);
+    const byTicker = {};
+    for (const p of fx.parts.filter(match)) {
+      const row = byTicker[p.ticker] ||= { ticker: p.ticker, name: p.name, quoteType: p.quoteType, value: 0, shareOfHolding: 0 };
+      row.value += p.value;
+      row.shareOfHolding += p.share;
+    }
+    const rows = Object.values(byTicker).filter(r => r.value > 0);
+    const selTotal = rows.reduce((s, r) => s + r.value, 0);
+    return {
+      total: selTotal,
+      pctOfPortfolio: fx.total ? round(selTotal / fx.total * 100, 1) : 0,
+      rows: rows
+        .map(r => ({
+          ...r,
+          pctOfPortfolio: round(r.value / fx.total * 100, 1),
+          pctOfSelection: round(r.value / selTotal * 100, 1),
+          shareOfHolding: round(Math.min(1, r.shareOfHolding) * 100, 1),
+        }))
+        .sort((a, b) => b.value - a.value),
     };
   }
 
 
-  return { calcCurrencyExposure, currencyOfCountry, underlyingSplit, calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, LIMITED, LIMITED_COLOR, UNKNOWN: LIMITED, UNKNOWN_COLOR: LIMITED_COLOR };
+  return { currencyContributors, calcCurrencyExposure, currencyOfCountry, underlyingSplit, calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, LIMITED, LIMITED_COLOR, UNKNOWN: LIMITED, UNKNOWN_COLOR: LIMITED_COLOR };
 });

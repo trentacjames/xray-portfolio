@@ -298,7 +298,20 @@
     /* Currency exposure tile */
     .fx-flow { width: 100%; height: auto; max-height: 190px; display: block; margin-top: -6px; }
     .fx-flow text { font-family: inherit; }
-    .fx-flow .fx-ribbon { transition: opacity .15s; cursor: default; }
+    .fx-flow .fx-ribbon, .fx-flow .fx-node { transition: opacity .15s; cursor: pointer; }
+    .fx-flow .fx-node:hover { filter: brightness(1.25); }
+    .fx-hint { font-size: 0.66rem; color: #6e7681; margin-top: 2px; }
+    .fx-rows { display: flex; flex-direction: column; gap: 6px; }
+    .fx-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 12px;
+      background: #0d1117; border: 1px solid #21262d; border-radius: 8px; cursor: pointer; text-align: left; color: inherit; font: inherit; width: 100%; }
+    .fx-row:hover { border-color: #30363d; background: #11161d; }
+    .fx-row-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .fx-row-name span:last-child { font-size: 0.85rem; color: #c9d1d9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fx-row-val { font-size: 0.85rem; color: #e6edf3; font-variant-numeric: tabular-nums; text-align: right; }
+    .fx-row-sub { font-size: 0.7rem; color: #8b949e; }
+    .fx-row-sub.r { text-align: right; }
+    .fx-bar { grid-column: 1 / -1; height: 3px; background: #21262d; border-radius: 2px; overflow: hidden; }
+    .fx-bar i { display: block; height: 100%; }
     .fx-flow:hover .fx-ribbon { opacity: 0.25; }
     .fx-flow .fx-ribbon:hover { opacity: 0.85 !important; }
     .fx-insight { font-size: 0.76rem; line-height: 1.45; color: #c9d1d9; margin-top: 8px; }
@@ -790,6 +803,7 @@
       <div class="chart-card" id="fx-card" style="display:none">
         <h2 title="Left: the currency you bought each investment in. Right: where the companies inside are based.">Currency Exposure</h2>
         <svg id="fx-flow" class="fx-flow" role="img" aria-label="Currency flow from bought-in currency to underlying currency"></svg>
+        <div class="fx-hint">Click a flow or bar to see the holdings behind it.</div>
         <div class="fx-insight" id="fx-insight"></div>
         <div class="chart-note" id="fx-note"></div>
       </div>
@@ -1573,11 +1587,64 @@
     svg.innerHTML =
       `<text x="${xL + barW / 2}" y="11" text-anchor="middle" fill="#8b949e" font-size="9" font-weight="600" letter-spacing="0.06em">BOUGHT IN</text>` +
       `<text x="${xR + barW / 2}" y="11" text-anchor="middle" fill="#79c0ff" font-size="9" font-weight="600" letter-spacing="0.06em">REALLY IN</text>` +
-      ribbons.map(r => `<path class="fx-ribbon" d="${path(r)}" fill="${fxColor(r.f.to, order[r.f.to])}" opacity="0.5"><title>${r.f.from} → ${r.f.to}: ${pct(r.f.value)} of your portfolio</title></path>`).join('') +
-      L.map((n, i) => `<rect x="${xL}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Bought in ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'L')).join('') +
-      R.map((n, i) => `<rect x="${xR}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Exposed to ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'R')).join('');
+      ribbons.map(r => `<path class="fx-ribbon" data-from="${r.f.from}" data-to="${r.f.to}" d="${path(r)}" fill="${fxColor(r.f.to, order[r.f.to])}" opacity="0.5"><title>${r.f.from} → ${r.f.to}: ${pct(r.f.value)} of your portfolio. Click to see the holdings.</title></path>`).join('') +
+      L.map((n, i) => `<rect class="fx-node" data-from="${n.name}" x="${xL}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Bought in ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'L')).join('') +
+      R.map((n, i) => `<rect class="fx-node" data-to="${n.name}" x="${xR}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Exposed to ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'R')).join('');
   }
 
+
+  // Pop-up listing the holdings behind a ribbon (from → to), a bought-in bar (from) or a really-in bar (to)
+  function showCurrencyDetail(sel) {
+    if (!fxLast) return;
+    const LIM = Lookthrough.LIMITED;
+    const { rows, total, pctOfPortfolio } = Lookthrough.currencyContributors(fxLast, sel);
+    if (!rows.length) return;
+    const sym = CURRENCY_SYMBOLS[baseCurrency] || baseCurrency + ' ';
+    const money = v => sym + Math.round(v).toLocaleString();
+    const color = fxColor(sel.to || sel.from, 0);
+    const title = sel.from && sel.to ? `${sel.from} → ${sel.to}` : sel.from ? `Bought in ${sel.from}` : sel.to === LIM ? LIM : `Really in ${sel.to}`;
+    const explain = sel.from && sel.to
+      ? (sel.to === LIM
+          ? `Bought in ${sel.from}, but we don't know which currency this part moves with.`
+          : sel.from === sel.to
+            ? `Bought in ${sel.from} and invested in ${sel.to}.`
+            : `Bought in ${sel.from}, but the companies inside really move with ${CURRENCY_NAMES[sel.to] ? 'the ' + CURRENCY_NAMES[sel.to] : sel.to}.`)
+      : sel.from ? `Everything you paid for in ${sel.from}.`
+      : sel.to === LIM ? 'Funds, or parts of funds, without a country split yet, so we can\'t tell which currency they move with.'
+      : `Everything that really moves with ${CURRENCY_NAMES[sel.to] ? 'the ' + CURRENCY_NAMES[sel.to] : sel.to}, whatever currency you bought it in.`;
+    const rowsHtml = rows.map(r => {
+      const part = !sel.to || r.shareOfHolding >= 99.95 ? '' : `${r.shareOfHolding}% of this holding`;
+      return `<button type="button" class="fx-row" data-ticker="${thEsc(r.ticker)}" ${r.quoteType === 'CASH' ? 'data-cash="1"' : ''}>
+        <div class="fx-row-name"><span class="ticker" style="font-size:0.74rem">${thEsc(displayTicker(r.ticker))}</span><span>${thEsc(r.name)}</span></div>
+        <div class="fx-row-val">${money(r.value)}</div>
+        <div class="fx-row-sub">${part}</div>
+        <div class="fx-row-sub r">${r.pctOfPortfolio}% of portfolio</div>
+        <div class="fx-bar"><i style="width:${r.pctOfSelection}%;background:${color}"></i></div>
+      </button>`;
+    }).join('');
+    document.getElementById('modal-content').innerHTML = `
+      <div class="modal-header">
+        <div class="modal-name">${thEsc(title)}</div>
+        <div style="font-size:0.82rem;color:#8b949e;margin-top:4px">${money(total)} · ${pctOfPortfolio}% of your portfolio</div>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:0.85rem;color:#c9d1d9;line-height:1.5;margin-bottom:14px">${thEsc(explain)}</div>
+        <div class="modal-section-title">${rows.length} holding${rows.length === 1 ? '' : 's'}</div>
+        <div class="fx-rows">${rowsHtml}</div>
+      </div>`;
+    document.getElementById('holding-modal-overlay').style.display = 'flex';
+    document.querySelectorAll('#modal-content .fx-row:not([data-cash])').forEach(el =>
+      el.addEventListener('click', () => showHoldingDetail(el.dataset.ticker)));
+  }
+
+  document.getElementById('fx-flow').addEventListener('click', e => {
+    const el = e.target.closest('[data-from], [data-to]');
+    if (!el) return;
+    const sel = {};
+    if (el.dataset.from) sel.from = el.dataset.from;
+    if (el.dataset.to) sel.to = el.dataset.to;
+    showCurrencyDetail(sel);
+  });
 
   function renderCurrencyExposure(holdings) {
     const card = document.getElementById('fx-card');
