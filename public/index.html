@@ -309,6 +309,9 @@
     .fx-flow .fx-ribbon { transition: opacity .15s; cursor: default; }
     .fx-flow:hover .fx-ribbon { opacity: 0.25; }
     .fx-flow .fx-ribbon:hover { opacity: 0.85 !important; }
+    .fx-insight { font-size: 1.02rem; line-height: 1.4; color: #e6edf3; margin-bottom: 14px; }
+    .fx-insight b { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .fx-insight:empty { display: none; }
     .fx-note { font-size: 0.7rem; color: #8b949e; line-height: 1.5; margin-top: 10px; }
     .fx-chips-h { font-size: 0.66rem; font-weight: 600; color: #8b949e; text-transform: uppercase; letter-spacing: 0.08em; margin: 14px 0 8px; }
     .fx-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -829,6 +832,7 @@
       </div>
       <div class="fx-body">
         <div class="fx-flow-wrap">
+          <div class="fx-insight" id="fx-insight"></div>
           <svg id="fx-flow" class="fx-flow" role="img" aria-label="Currency flow from bought-in currency to underlying currency"></svg>
           <div class="fx-chips" id="fx-chips"></div>
           <div class="fx-note" id="fx-note"></div>
@@ -1169,7 +1173,7 @@
     },
 
     /* Satrix MSCI India Feeder ETF — 30 April 2026 */
-    'SATIND': {
+    'STXNDA': {
       /* MSCI India: Indian companies only */
       countryWeightings: { 'India': 100 },
       sectorWeightings: {
@@ -1262,14 +1266,21 @@
     },
 
   };
+  // Earlier versions used SATIND for Satrix MSCI India; its JSE code is STXNDA
+  FALLBACK_ETF_DATA.SATIND = FALLBACK_ETF_DATA.STXNDA;
 
   /* ── Demo portfolio (loaded on first visit when no holdings exist) ── */
+  /* Demo: a South African investor. Most money is in rand-bought Satrix ETFs
+     that hold offshore companies, plus a smaller dollar account. This shows the
+     currency card at its clearest: mostly bought in rand, mostly not in rand.
+     Rand prices: Satrix NAVs (4 Dec 2026) or latest JSE close; live prices
+     replace them on load. */
   const DEMO_HOLDINGS = [
 
-    /* ── Core ETFs ─────────────────────────────────────────────────── */
+    /* ── Offshore account (bought in USD) ───────────────────────────── */
     {
       ticker: 'VT', name: 'Vanguard Total World Stock ETF',
-      units: 200, currentPrice: 118.40, currency: 'USD',
+      units: 60, currentPrice: 118.40, currency: 'USD',
       account: 'Demo', quoteType: 'ETF',
       /* Country split: Schwab top 10 countries, accessed 4 Dec 2026 */
       countryWeightings: { 'United States': 62.21, 'Japan': 5.81, 'Taiwan': 3.15, 'Canada': 3.04, 'United Kingdom': 3.03, 'China': 2.50, 'Switzerland': 2.23, 'South Korea': 2.11, 'Germany': 1.74, 'France': 1.67, 'Other': 12.51 },
@@ -1294,7 +1305,7 @@
     },
     {
       ticker: 'VOO', name: 'Vanguard S&P 500 ETF',
-      units: 20, currentPrice: 548.60, currency: 'USD',
+      units: 8, currentPrice: 548.60, currency: 'USD',
       account: 'Demo', quoteType: 'ETF',
       countryWeightings: { 'United States': 100 }, /* S&P 500 */
       sectorWeightings: {
@@ -1317,33 +1328,8 @@
       ],
     },
     {
-      ticker: 'IEMG', name: 'iShares Core MSCI Emerging Markets ETF',
-      units: 150, currentPrice: 54.20, currency: 'USD',
-      account: 'Demo', quoteType: 'ETF',
-      /* Country split: MSCI EM IMI via iShares Core MSCI EM (P&I ETF data, accessed 4 Dec 2026) */
-      countryWeightings: { 'Taiwan': 27.33, 'South Korea': 19.90, 'China': 16.96, 'India': 12.48, 'Other': 23.32 },
-      sectorWeightings: {
-        'Technology': 24.8, 'Financials': 22.3, 'Consumer Discretionary': 13.1,
-        'Communications': 7.5, 'Materials': 7.8, 'Industrials': 7.2,
-        'Energy': 5.1, 'Healthcare': 4.0, 'Consumer Staples': 3.8,
-        'Utilities': 2.3, 'Real Estate': 2.1,
-      },
-      topHoldings: [
-        { symbol: 'TSM',          name: 'Taiwan Semiconductor Mfg Co', pct: 10.84 },
-        { symbol: '005930.KS',    name: 'Samsung Electronics',          pct:  3.82 },
-        { symbol: 'TCEHY',        name: 'Tencent Holdings',             pct:  3.46 },
-        { symbol: 'BABA',         name: 'Alibaba Group Holding',        pct:  2.18 },
-        { symbol: 'RELIANCE.NS',  name: 'Reliance Industries',          pct:  1.74 },
-        { symbol: '000660.KS',    name: 'SK Hynix Inc',                 pct:  1.62 },
-        { symbol: 'HDFCBANK.NS',  name: 'HDFC Bank Ltd',                pct:  1.54 },
-        { symbol: '3690.HK',      name: 'Meituan',                      pct:  1.08 },
-        { symbol: '2454.TW',      name: 'MediaTek Inc',                 pct:  0.96 },
-        { symbol: 'JD',           name: 'JD.com Inc',                   pct:  0.88 },
-      ],
-    },
-    {
       ticker: 'VDC', name: 'Vanguard Consumer Staples ETF',
-      units: 30, currentPrice: 198.40, currency: 'USD',
+      units: 10, currentPrice: 198.40, currency: 'USD',
       account: 'Demo', quoteType: 'ETF',
       countryWeightings: { 'United States': 100 }, /* US consumer staples */
       sectorWeightings: { 'Consumer Staples': 100.0 },
@@ -1360,17 +1346,34 @@
         { symbol: 'KMB',  name: 'Kimberly-Clark Corp',          pct:  2.86 },
       ],
     },
+
+    /* ── Rand account: bought in ZAR, mostly offshore underneath ───── */
+    /* Sector, top holdings and country split come from FALLBACK_ETF_DATA */
     {
-      ticker: 'STXNDQ.JO', name: 'Satrix Nasdaq 100 Feeder ETF',
-      units: 4000, currentPrice: 7.82, currency: 'ZAR',
+      ticker: 'STXNDQ.JO', name: 'Satrix Nasdaq 100 ETF',
+      units: 700, currentPrice: 272.74, currency: 'ZAR',
       account: 'Demo', quoteType: 'ETF',
-      /* sector + holdings auto-applied from FALLBACK_ETF_DATA */
+    },
+    {
+      ticker: 'STX500.JO', name: 'Satrix S&P 500 ETF',
+      units: 1500, currentPrice: 135.70, currency: 'ZAR',
+      account: 'Demo', quoteType: 'ETF',
+    },
+    {
+      ticker: 'STXEMG.JO', name: 'Satrix MSCI Emerging Markets ETF',
+      units: 1200, currentPrice: 84.99, currency: 'ZAR',
+      account: 'Demo', quoteType: 'ETF',
+    },
+    {
+      ticker: 'STXNDA.JO', name: 'Satrix MSCI India ETF',
+      units: 900, currentPrice: 71.20, currency: 'ZAR',
+      account: 'Demo', quoteType: 'ETF',
     },
 
     /* ── Individual stocks ──────────────────────────────────────────── */
     {
       ticker: 'AAPL', name: 'Apple Inc',
-      units: 20, currentPrice: 208.50, currency: 'USD',
+      units: 15, currentPrice: 208.50, currency: 'USD',
       account: 'Demo', quoteType: 'EQUITY',
       sector: 'Technology', country: 'United States',
     },
@@ -1396,7 +1399,7 @@
     /* ── Cash ───────────────────────────────────────────────────────── */
     {
       ticker: 'CASH_USD', name: 'Cash (USD)',
-      units: 8500, currentPrice: 1, currency: 'USD',
+      units: 3000, currentPrice: 1, currency: 'USD',
       account: 'Demo', quoteType: 'CASH',
     },
     {
@@ -1695,6 +1698,14 @@
       fx.coveragePct < 100 && `We know where ${fx.coveragePct}% of your money sits. "Unknown" is funds we don't have country data for yet.`,
       'Based on where companies are based, not where they earn their money (Naspers counts as rand). Not financial advice.',
     ].filter(Boolean).join(' ');
+    // Headline: the gap between what you bought in and what you're really exposed to
+    const name = CURRENCY_NAMES[baseCurrency] || baseCurrency;
+    const pctOf = (list, c) => (list.find(g => g.name === c) || {}).percentage || 0;
+    const bought = pctOf(fx.trading, baseCurrency), real = pctOf(fx.underlying, baseCurrency);
+    document.getElementById('fx-insight').innerHTML = Math.abs(bought - real) >= 5
+      ? `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(bought)}%</b> of your money was bought in ${name}, but only ` +
+        `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(real)}%</b> really moves with the ${name}.`
+      : '';
     renderFxSim();
   }
 
@@ -2873,7 +2884,7 @@
   document.getElementById('add-holding-btn').addEventListener('click', closeMobileSidebar);
 
   /* ── Init ── */
-  const DEMO_VERSION = '3'; // increment whenever DEMO_HOLDINGS changes
+  const DEMO_VERSION = '4'; // increment whenever DEMO_HOLDINGS changes
 
   (async () => {
     const stored      = JSON.parse(localStorage.getItem('xray-holdings') || '[]');
@@ -2886,6 +2897,11 @@
       localStorage.setItem('xray-is-demo', 'true');
       localStorage.setItem('xray-demo-version', DEMO_VERSION);
       localStorage.setItem('xray-last-updated', new Date().toISOString());
+      // The demo is a South African investor: show it in rand unless the visitor already chose a currency
+      if (!localStorage.getItem('xray-base-currency')) {
+        baseCurrency = 'ZAR';
+        localStorage.setItem('xray-base-currency', 'ZAR');
+      }
     }
     await refreshFxRates();
     renderDashboard();             // instant, with saved prices
