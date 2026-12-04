@@ -152,3 +152,47 @@ test('currency drill-down lists the holdings behind a bar or a ribbon', () => {
   const limited = currencyContributors(fx, { to: 'Limited data' });
   assert.deepEqual(limited.rows.map(r => [r.ticker, r.shareOfHolding]), [['STXNDQ.JO', 2.6]]);
 });
+
+const { dataQuality, dataCoverage, buildInsights } = require('../public/lookthrough');
+
+test('data quality: Full, Partial or Limited per holding, with what is missing', () => {
+  assert.equal(dataQuality({ quoteType: 'CASH' }).level, 'Full');
+  assert.equal(dataQuality({ quoteType: 'EQUITY', sector: 'Tech', country: 'United States' }).level, 'Full');
+  assert.deepEqual(dataQuality({ quoteType: 'EQUITY', sector: 'Tech' }), { level: 'Partial', missing: ['country'] });
+  assert.equal(dataQuality({ quoteType: 'EQUITY' }).level, 'Limited');
+  const full = { quoteType: 'ETF', sectorWeightings: { Tech: 100 }, topHoldings: [{ symbol: 'A', pct: 5 }], countryWeightings: { 'United States': 97.44, Other: 2.56 } };
+  assert.equal(dataQuality(full).level, 'Full');                     // 2.6% unplaced is within 5%
+  const vt = { ...full, countryWeightings: { 'United States': 87.5, Other: 12.5 } };
+  assert.deepEqual(dataQuality(vt), { level: 'Partial', missing: ['part of the country split'] });
+  const yahooOnly = { quoteType: 'ETF', sectorWeightings: { Tech: 100 }, topHoldings: [{ symbol: 'A', pct: 5 }] };
+  assert.deepEqual(dataQuality(yahooOnly), { level: 'Partial', missing: ['country split'] });
+  assert.equal(dataQuality({ quoteType: 'ETF' }).level, 'Limited');
+});
+
+test('data coverage is the share of money at each level', () => {
+  const h = [
+    { ticker: 'C', quoteType: 'CASH', units: 50, currentPrice: 1, currency: 'ZAR' },
+    { ticker: 'E', quoteType: 'ETF', units: 30, currentPrice: 1, currency: 'ZAR', sectorWeightings: { Tech: 100 } },
+    { ticker: 'X', quoteType: 'ETF', units: 20, currentPrice: 1, currency: 'ZAR' },
+  ];
+  assert.deepEqual(dataCoverage(h, opts()), { fullPct: 50, partialPct: 30, limitedPct: 20 });
+  assert.deepEqual(dataCoverage(h, opts(['X'])), { fullPct: 63, partialPct: 38, limitedPct: 0 }); // exclusions respected
+});
+
+test('insights read like the design: top company routes, currency gap, top sector', () => {
+  const names = { ZAR: { one: 'rand', many: 'rand' }, USD: { one: 'US dollar', many: 'US dollars' } };
+  const ins = buildInsights({
+    top: [{ symbol: 'AAPL', name: 'Apple', totalPct: 8.1, routes: ['VT', 'VOO', 'STXNDQ.JO', 'Direct'] }],
+    sector: { Technology: 42.4, Industrials: 11.3, 'Limited data': 1 },
+    fx: { total: 100, trading: [{ name: 'ZAR', percentage: 56.6 }], underlying: [{ name: 'USD', percentage: 69 }, { name: 'ZAR', percentage: 7.1 }] },
+    baseCurrency: 'ZAR', names, displayTicker: t => t.replace(/\.JO$/, ''),
+  });
+  assert.deepEqual(ins.map(i => i.label), ['Same company, 4 routes', 'Mostly not in rand', 'Technology-heavy']);
+  assert.equal(ins[0].text, 'of your money is in Apple, through VT, VOO, STXNDQ and directly.');
+  assert.equal(ins[1].big, '57% → 7%');
+  assert.equal(ins[2].text, 'of your invested money is in technology companies.');
+  // A home-currency portfolio gets a plain "mostly in" line instead of a gap
+  const home = buildInsights({ fx: { total: 1, trading: [{ name: 'USD', percentage: 100 }], underlying: [{ name: 'USD', percentage: 96 }] }, baseCurrency: 'USD', names });
+  assert.deepEqual(home.map(i => [i.label, i.big]), [['Mostly in US dollars', '96%']]);
+  assert.deepEqual(buildInsights({}), []);
+});

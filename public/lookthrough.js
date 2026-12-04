@@ -13,7 +13,7 @@
   // Holdings, or parts of funds, we can't place: no sector data, no country data,
   // or a country we can't map to a currency
   const LIMITED = 'Limited data';
-  const LIMITED_COLOR = '#484f58';
+  const LIMITED_COLOR = '#C5CDD8';
 
   // "NPN.JO" and "NPN" are the same company: ETF holdings lists often drop the exchange suffix
   const baseTicker = t => String(t || '').trim().toUpperCase().replace(/\.[A-Z]{1,4}$/, '');
@@ -254,5 +254,89 @@
   }
 
 
-  return { currencyContributors, calcCurrencyExposure, currencyOfCountry, underlyingSplit, calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, LIMITED, LIMITED_COLOR, UNKNOWN: LIMITED, UNKNOWN_COLOR: LIMITED_COLOR };
+  /* ── Data quality ──────────────────────────────────────────────────── */
+
+  /* How complete a holding's look-through data is.
+     Full: everything Xray needs. Partial: some of it. Limited: none.
+     Cash is always Full. Shares need a sector and a country. Funds need a
+     sector split, top holdings and a country split that places at least 95%. */
+  function dataQuality(h) {
+    if (h.quoteType === 'CASH') return { level: 'Full', missing: [] };
+    if (h.quoteType === 'EQUITY') {
+      const missing = [!h.sector && 'sector', !h.country && 'country'].filter(Boolean);
+      return { level: missing.length === 0 ? 'Full' : missing.length === 2 ? 'Limited' : 'Partial', missing };
+    }
+    const hasSector = !!(h.sectorWeightings && Object.keys(h.sectorWeightings).length);
+    const hasHoldings = !!h.topHoldings?.length;
+    const countries = h.countryWeightings ? Object.entries(h.countryWeightings) : [];
+    const total = countries.reduce((s, [, v]) => s + (v > 0 ? v : 0), 0);
+    const unplaced = countries.filter(([c]) => currencyOfCountry(c) === LIMITED).reduce((s, [, v]) => s + (v > 0 ? v : 0), 0);
+    const hasCountries = total > 0;
+    const missing = [
+      !hasSector && 'sector split',
+      !hasHoldings && 'top holdings',
+      !hasCountries ? 'country split' : unplaced / total > 0.05 && 'part of the country split',
+    ].filter(Boolean);
+    if (!missing.length) return { level: 'Full', missing };
+    if (!hasSector && !hasHoldings && !hasCountries) return { level: 'Limited', missing };
+    return { level: 'Partial', missing };
+  }
+
+  // Share of the portfolio (by value) at each data level
+  function dataCoverage(holdings, opts) {
+    const rows = included(holdings, opts);
+    const total = rows.reduce((s, h) => s + opts.valueOf(h), 0);
+    const by = { Full: 0, Partial: 0, Limited: 0 };
+    for (const h of rows) by[dataQuality(h).level] += opts.valueOf(h);
+    const pct = v => (total > 0 ? round(v / total * 100, 0) : 0);
+    return { fullPct: pct(by.Full), partialPct: pct(by.Partial), limitedPct: pct(by.Limited) };
+  }
+
+  /* ── Overview insights ─────────────────────────────────────────────── */
+
+  /* Up to three plain-language insights for the overview.
+     top: calcTopHoldings result; sector: calcSectorExposure().sector;
+     fx: calcCurrencyExposure result; names: { currency code -> singular, plural }. */
+  function buildInsights({ top, sector, fx, baseCurrency, names = {}, displayTicker = t => t }) {
+    const out = [];
+    const nm = c => names[c] || { one: c, many: c };
+    const listRoutes = r => {
+      const parts = r.map(x => (x === 'Direct' ? 'directly' : displayTicker(x)));
+      return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
+    };
+    const t = top?.[0];
+    if (t && t.totalPct > 0) {
+      const routes = t.routes.length;
+      out.push({
+        label: routes > 1 ? `Same company, ${routes} routes` : 'Biggest company',
+        big: `${t.totalPct.toFixed(1)}%`,
+        text: `of your money is in ${t.name || t.symbol}${routes > 1 ? `, through ${listRoutes(t.routes)}` : ''}.`,
+      });
+    }
+    if (fx?.total > 0) {
+      const pctOf = (list, c) => (list.find(g => g.name === c) || {}).percentage || 0;
+      const bought = pctOf(fx.trading, baseCurrency), real = pctOf(fx.underlying, baseCurrency);
+      const n = nm(baseCurrency);
+      if (bought - real >= 5) {
+        out.push({ label: `Mostly not in ${n.many}`, big: `${Math.round(bought)}% → ${Math.round(real)}%`,
+          text: `bought in ${n.many}, but only ${Math.round(real)}% really moves with the ${n.one}.` });
+      } else {
+        const lead = fx.underlying.find(g => g.name !== LIMITED);
+        if (lead) {
+          const ln = nm(lead.name);
+          out.push({ label: lead.name === baseCurrency ? `Mostly in ${ln.many}` : `Mostly ${ln.many}`,
+            big: `${Math.round(lead.percentage)}%`, text: `of your money really moves with the ${ln.one}.` });
+        }
+      }
+    }
+    const lead = Object.entries(sector || {}).find(([k]) => k !== LIMITED);
+    if (lead) {
+      const [name, pct] = lead;
+      out.push({ label: pct >= 30 ? `${name}-heavy` : 'Biggest sector', big: `${Math.round(pct)}%`,
+        text: `of your invested money is in ${name.toLowerCase()} companies.` });
+    }
+    return out;
+  }
+
+  return { dataQuality, dataCoverage, buildInsights, currencyContributors, calcCurrencyExposure, currencyOfCountry, underlyingSplit, calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, LIMITED, LIMITED_COLOR, UNKNOWN: LIMITED, UNKNOWN_COLOR: LIMITED_COLOR };
 });

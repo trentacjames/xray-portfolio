@@ -4,13 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Xray Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: #0d1117;
-      color: #e6edf3;
+      background: #F7F8FC;
+      color: #0F172A;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       height: 100vh;
       overflow: hidden;
@@ -19,7 +22,7 @@
     }
 
     header {
-      border-bottom: 1px solid #21262d;
+      border-bottom: 1px solid #E8ECF2;
       padding: 13px 24px;
       display: flex;
       align-items: center;
@@ -35,33 +38,33 @@
 
     .logo {
       width: 26px; height: 26px;
-      background: #1f6feb; border-radius: 6px;
+      background: #3451D1; border-radius: 6px;
       display: flex; align-items: center; justify-content: center;
       font-size: 0.7rem; font-weight: 700; color: #fff; letter-spacing: 0.02em;
     }
 
     .btn-info {
       margin-left: auto; flex-shrink: 0;
-      background: none; border: 1px solid #30363d; color: #8b949e;
+      background: none; border: 1px solid #DDE3EA; color: #576173;
       cursor: pointer; width: 26px; height: 26px; border-radius: 50%;
       font-size: 0.8rem; font-weight: 600;
       display: flex; align-items: center; justify-content: center;
       transition: border-color 0.15s, color 0.15s;
     }
-    .btn-info:hover { border-color: #8b949e; color: #c9d1d9; }
+    .btn-info:hover { border-color: #576173; color: #334155; }
 
     .btn-menu {
       display: none; flex-shrink: 0;
-      background: none; border: 1px solid #30363d; color: #8b949e;
+      background: none; border: 1px solid #DDE3EA; color: #576173;
       cursor: pointer; width: 32px; height: 32px; border-radius: 6px;
       font-size: 1rem; align-items: center; justify-content: center;
       transition: border-color 0.15s, color 0.15s;
     }
-    .btn-menu:hover { border-color: #8b949e; color: #c9d1d9; }
+    .btn-menu:hover { border-color: #576173; color: #334155; }
 
     #sidebar-backdrop {
       display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.55); z-index: 148;
+      background: rgba(15,23,42,0.3); z-index: 148;
     }
     #sidebar-backdrop.active { display: block; }
 
@@ -76,8 +79,8 @@
     .sidebar {
       width: 268px;
       flex-shrink: 0;
-      background: #0d1117;
-      border-right: 1px solid #21262d;
+      background: #F7F8FC;
+      border-right: 1px solid #E8ECF2;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -85,19 +88,19 @@
 
     .sidebar-header {
       padding: 14px 14px;
-      border-bottom: 1px solid #21262d;
+      border-bottom: 1px solid #E8ECF2;
       flex-shrink: 0;
     }
 
     .btn-add {
       width: 100%; padding: 9px 14px;
-      background: #1f6feb; color: #fff;
+      background: #3451D1; color: #fff;
       border: none; border-radius: 7px;
       font-size: 0.875rem; font-weight: 500;
       cursor: pointer; transition: background 0.15s;
       text-align: left; letter-spacing: 0.01em;
     }
-    .btn-add:hover { background: #388bfd; }
+    .btn-add:hover { background: #3451D1; }
 
     .sidebar-list {
       flex: 1;
@@ -106,15 +109,15 @@
     }
     .sidebar-list::-webkit-scrollbar { width: 4px; }
     .sidebar-list::-webkit-scrollbar-track { background: transparent; }
-    .sidebar-list::-webkit-scrollbar-thumb { background: #21262d; border-radius: 2px; }
+    .sidebar-list::-webkit-scrollbar-thumb { background: #E8ECF2; border-radius: 2px; }
 
     .sidebar-item {
       padding: 10px 12px;
-      border-bottom: 1px solid #161b22;
+      border-bottom: 1px solid #FFFFFF;
       transition: background 0.1s;
     }
     .sidebar-item:last-child { border-bottom: none; }
-    .sidebar-item:hover { background: #161b22; }
+    .sidebar-item:hover { background: #FFFFFF; }
     .sidebar-item.excluded { opacity: 0.42; }
 
     .sidebar-item-top {
@@ -125,16 +128,16 @@
       background: none; border: none; cursor: pointer;
       font-size: 0.72rem; line-height: 1;
       padding: 1px 3px; border-radius: 3px;
-      color: #3fb950; flex-shrink: 0;
+      color: #0E9F8E; flex-shrink: 0;
       transition: color 0.15s, opacity 0.15s;
     }
-    .sidebar-toggle.excluded { color: #30363d; }
+    .sidebar-toggle.excluded { color: #DDE3EA; }
     .sidebar-toggle:hover { opacity: 0.7; }
 
     .sidebar-ticker {
       font-family: 'SF Mono', 'Fira Code', monospace;
       font-size: 0.77rem; font-weight: 600;
-      color: #58a6ff; flex: 1; min-width: 0;
+      color: #3451D1; flex: 1; min-width: 0;
     }
 
     .sidebar-item-actions {
@@ -147,62 +150,62 @@
       padding: 2px 5px; border-radius: 3px;
       transition: color 0.15s, background 0.15s; line-height: 1;
     }
-    .sidebar-btn-edit { color: #484f58; font-size: 0.68rem; }
-    .sidebar-btn-edit:hover { color: #58a6ff; background: rgba(88,166,255,0.1); }
-    .sidebar-btn-del { color: #484f58; font-size: 0.9rem; }
-    .sidebar-btn-del:hover { color: #f78166; background: rgba(247,129,102,0.1); }
+    .sidebar-btn-edit { color: #6B7486; font-size: 0.68rem; }
+    .sidebar-btn-edit:hover { color: #3451D1; background: rgba(88,166,255,0.1); }
+    .sidebar-btn-del { color: #6B7486; font-size: 0.9rem; }
+    .sidebar-btn-del:hover { color: #D9483B; background: rgba(247,129,102,0.1); }
 
     .sidebar-name-btn {
       background: none; border: none; cursor: pointer;
-      font-size: 0.8rem; color: #c9d1d9;
+      font-size: 0.8rem; color: #334155;
       font-family: inherit; text-align: left;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       width: 100%; padding: 0; margin-bottom: 4px;
       display: block; transition: color 0.15s;
       padding-left: 18px;
     }
-    .sidebar-name-btn:hover { color: #58a6ff; }
+    .sidebar-name-btn:hover { color: #3451D1; }
 
     .sidebar-item-bottom {
       display: flex; align-items: baseline; justify-content: space-between;
       padding-left: 18px;
     }
-    .sidebar-value { font-size: 0.77rem; color: #8b949e; font-variant-numeric: tabular-nums; }
-    .sidebar-pct { font-size: 0.75rem; color: #484f58; font-variant-numeric: tabular-nums; }
+    .sidebar-value { font-size: 0.77rem; color: #576173; font-variant-numeric: tabular-nums; }
+    .sidebar-pct { font-size: 0.75rem; color: #6B7486; font-variant-numeric: tabular-nums; }
 
     .sidebar-badge-row { padding-left: 18px; margin-top: 3px; }
-    .sidebar-badge { font-size: 0.64rem; color: #484f58; font-style: italic; }
+    .sidebar-badge { font-size: 0.64rem; color: #6B7486; font-style: italic; }
 
     .sidebar-edit-row {
       display: flex; align-items: center; gap: 5px;
       padding-left: 18px; margin-top: 5px;
     }
     .sidebar-edit-input {
-      background: #0d1117; border: 1px solid #30363d; border-radius: 5px;
-      color: #e6edf3; font-size: 0.8rem; padding: 4px 8px;
+      background: #F7F8FC; border: 1px solid #DDE3EA; border-radius: 5px;
+      color: #0F172A; font-size: 0.8rem; padding: 4px 8px;
       width: 100px; outline: none; flex-shrink: 0;
     }
-    .sidebar-edit-input:focus { border-color: #1f6feb; }
+    .sidebar-edit-input:focus { border-color: #3451D1; }
     .sidebar-btn-save {
-      background: none; border: 1px solid #30363d; color: #3fb950;
+      background: none; border: 1px solid #DDE3EA; color: #0E9F8E;
       cursor: pointer; font-size: 0.7rem; padding: 3px 8px;
       border-radius: 4px; transition: background 0.15s;
     }
     .sidebar-btn-save:hover { background: rgba(63,185,80,0.1); }
     .sidebar-btn-cancel {
-      background: none; border: none; color: #484f58;
+      background: none; border: none; color: #6B7486;
       cursor: pointer; font-size: 0.7rem; padding: 3px 5px;
       border-radius: 4px; transition: color 0.15s;
     }
-    .sidebar-btn-cancel:hover { color: #8b949e; }
+    .sidebar-btn-cancel:hover { color: #576173; }
 
     .sidebar-empty {
       padding: 36px 16px; text-align: center;
-      color: #484f58; font-size: 0.82rem; line-height: 1.7;
+      color: #6B7486; font-size: 0.82rem; line-height: 1.7;
     }
 
     .sidebar-footer {
-      border-top: 1px solid #21262d;
+      border-top: 1px solid #E8ECF2;
       padding: 12px 14px;
       flex-shrink: 0;
     }
@@ -211,11 +214,11 @@
       margin-bottom: 10px;
     }
     .sidebar-total-label {
-      font-size: 0.68rem; color: #484f58;
+      font-size: 0.68rem; color: #6B7486;
       text-transform: uppercase; letter-spacing: 0.08em;
     }
     .sidebar-total-value {
-      font-size: 1rem; font-weight: 600; color: #3fb950;
+      font-size: 1rem; font-weight: 600; color: #0E9F8E;
       font-variant-numeric: tabular-nums;
     }
     .sidebar-actions { display: flex; gap: 8px; }
@@ -229,47 +232,47 @@
     }
     .main-content::-webkit-scrollbar { width: 6px; }
     .main-content::-webkit-scrollbar-track { background: transparent; }
-    .main-content::-webkit-scrollbar-thumb { background: #21262d; border-radius: 3px; }
+    .main-content::-webkit-scrollbar-thumb { background: #E8ECF2; border-radius: 3px; }
 
     /* Stats bar */
     .stats-bar {
       display: flex; gap: 12px; margin-bottom: 22px;
     }
     .stat-chip {
-      background: #161b22; border: 1px solid #21262d; border-radius: 8px;
+      background: #FFFFFF; border: 1px solid #E8ECF2; border-radius: 8px;
       padding: 14px 20px; flex: 1;
     }
     .stat-chip-label {
-      font-size: 0.68rem; color: #8b949e;
+      font-size: 0.68rem; color: #576173;
       text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
       display: flex; align-items: center; justify-content: space-between;
     }
     .stat-chip-value {
-      font-size: 1.45rem; font-weight: 600; color: #e6edf3; letter-spacing: -0.02em;
+      font-size: 1.45rem; font-weight: 600; color: #0F172A; letter-spacing: -0.02em;
     }
-    .stat-chip-value.accent { color: #3fb950; }
+    .stat-chip-value.accent { color: #0E9F8E; }
 
     .base-currency-select {
-      background: #0d1117; border: 1px solid #30363d; border-radius: 4px;
-      color: #58a6ff; font-size: 0.65rem; padding: 2px 6px;
+      background: #F7F8FC; border: 1px solid #DDE3EA; border-radius: 4px;
+      color: #3451D1; font-size: 0.65rem; padding: 2px 6px;
       cursor: pointer; outline: none; font-family: 'SF Mono','Fira Code',monospace;
       font-weight: 600; transition: border-color 0.15s;
     }
-    .base-currency-select:focus { border-color: #58a6ff; }
+    .base-currency-select:focus { border-color: #3451D1; }
 
     .price-refresh-btn {
-      background: none; border: 1px solid #30363d; border-radius: 4px;
-      color: #8b949e; font-size: 0.75rem; line-height: 1; padding: 2px 6px;
+      background: none; border: 1px solid #DDE3EA; border-radius: 4px;
+      color: #576173; font-size: 0.75rem; line-height: 1; padding: 2px 6px;
       cursor: pointer; transition: color 0.15s, border-color 0.15s;
     }
-    .price-refresh-btn:hover:not(:disabled) { color: #58a6ff; border-color: #58a6ff; }
+    .price-refresh-btn:hover:not(:disabled) { color: #3451D1; border-color: #3451D1; }
     .price-refresh-btn:disabled { cursor: default; opacity: 0.5; }
-    .price-status { font-size: 0.7rem; color: #8b949e; margin-top: 3px; min-height: 1em; }
-    .price-status.warn { color: #d29922; }
-    .sidebar-badge.stale { color: #d29922; }
+    .price-status { font-size: 0.7rem; color: #576173; margin-top: 3px; min-height: 1em; }
+    .price-status.warn { color: #B76E00; }
+    .sidebar-badge.stale { color: #B76E00; }
 
     .fx-loading {
-      font-size: 0.65rem; color: #484f58; margin-left: 6px;
+      font-size: 0.65rem; color: #6B7486; margin-left: 6px;
     }
 
     /* Charts */
@@ -280,77 +283,77 @@
       margin-bottom: 22px;
     }
     .chart-card {
-      background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 22px;
+      background: #FFFFFF; border: 1px solid #E8ECF2; border-radius: 10px; padding: 22px;
     }
     .chart-card h2 {
-      font-size: 0.78rem; font-weight: 600; color: #8b949e;
+      font-size: 0.78rem; font-weight: 600; color: #576173;
       text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 18px;
     }
     .chart-wrapper { display: flex; align-items: center; gap: 22px; }
     .chart-canvas-wrap { flex-shrink: 0; width: 140px; height: 140px; position: relative; }
     .chart-placeholder {
       position: absolute; inset: 0; display: flex; align-items: center;
-      justify-content: center; color: #484f58; font-size: 0.78rem; text-align: center;
+      justify-content: center; color: #6B7486; font-size: 0.78rem; text-align: center;
     }
     .legend { flex: 1; display: flex; flex-direction: column; gap: 7px; }
-    .chart-note { font-size: 0.7rem; color: #8b949e; margin-top: 12px; line-height: 1.5; }
+    .chart-note { font-size: 0.7rem; color: #576173; margin-top: 12px; line-height: 1.5; }
 
     /* Currency exposure tile */
     .fx-flow { width: 100%; height: auto; max-height: 190px; display: block; margin-top: -6px; }
     .fx-flow text { font-family: inherit; }
     .fx-flow .fx-ribbon, .fx-flow .fx-node { transition: opacity .15s; cursor: pointer; }
     .fx-flow .fx-node:hover { filter: brightness(1.25); }
-    .fx-hint { font-size: 0.66rem; color: #6e7681; margin-top: 2px; }
+    .fx-hint { font-size: 0.66rem; color: #6B7486; margin-top: 2px; }
     .fx-rows { display: flex; flex-direction: column; gap: 6px; }
     .fx-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 12px;
-      background: #0d1117; border: 1px solid #21262d; border-radius: 8px; cursor: pointer; text-align: left; color: inherit; font: inherit; width: 100%; }
-    .fx-row:hover { border-color: #30363d; background: #11161d; }
+      background: #F7F8FC; border: 1px solid #E8ECF2; border-radius: 8px; cursor: pointer; text-align: left; color: inherit; font: inherit; width: 100%; }
+    .fx-row:hover { border-color: #DDE3EA; background: #F1F4F9; }
     .fx-row-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .fx-row-name span:last-child { font-size: 0.85rem; color: #c9d1d9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .fx-row-val { font-size: 0.85rem; color: #e6edf3; font-variant-numeric: tabular-nums; text-align: right; }
-    .fx-row-sub { font-size: 0.7rem; color: #8b949e; }
+    .fx-row-name span:last-child { font-size: 0.85rem; color: #334155; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fx-row-val { font-size: 0.85rem; color: #0F172A; font-variant-numeric: tabular-nums; text-align: right; }
+    .fx-row-sub { font-size: 0.7rem; color: #576173; }
     .fx-row-sub.r { text-align: right; }
-    .fx-bar { grid-column: 1 / -1; height: 3px; background: #21262d; border-radius: 2px; overflow: hidden; }
+    .fx-bar { grid-column: 1 / -1; height: 3px; background: #E8ECF2; border-radius: 2px; overflow: hidden; }
     .fx-bar i { display: block; height: 100%; }
     .fx-flow:hover .fx-ribbon { opacity: 0.25; }
     .fx-flow .fx-ribbon:hover { opacity: 0.85 !important; }
-    .fx-insight { font-size: 0.76rem; line-height: 1.45; color: #c9d1d9; margin-top: 8px; }
+    .fx-insight { font-size: 0.76rem; line-height: 1.45; color: #334155; margin-top: 8px; }
     .fx-insight b { font-weight: 700; font-variant-numeric: tabular-nums; }
     .fx-insight:empty { display: none; }
     .chart-note:empty { display: none; }
     .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; }
     .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-    .legend-name { flex: 1; color: #c9d1d9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .legend-pct { color: #8b949e; font-variant-numeric: tabular-nums; }
+    .legend-name { flex: 1; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .legend-pct { color: #576173; font-variant-numeric: tabular-nums; }
 
     /* Top holdings card */
     .table-card {
-      background: #161b22; border: 1px solid #21262d; border-radius: 10px; overflow: hidden;
+      background: #FFFFFF; border: 1px solid #E8ECF2; border-radius: 10px; overflow: hidden;
       margin-bottom: 22px;
     }
     .table-card-header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 22px; border-bottom: 1px solid #21262d;
+      padding: 14px 22px; border-bottom: 1px solid #E8ECF2;
     }
     .table-card-header h2 {
-      font-size: 0.78rem; font-weight: 600; color: #8b949e;
+      font-size: 0.78rem; font-weight: 600; color: #576173;
       text-transform: uppercase; letter-spacing: 0.08em;
     }
 
     /* Top holdings heat map */
     .th-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .th-rest { font-size: 0.72rem; color: #8b949e; display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
-    .th-seg { display: inline-flex; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; overflow: hidden; }
-    .th-seg button { background: transparent; border: none; color: #8b949e; font-size: 0.72rem; padding: 4px 11px; cursor: pointer; }
-    .th-seg button.on { background: #21262d; color: #e6edf3; }
+    .th-rest { font-size: 0.72rem; color: #576173; display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+    .th-seg { display: inline-flex; background: #F7F8FC; border: 1px solid #DDE3EA; border-radius: 6px; overflow: hidden; }
+    .th-seg button { background: transparent; border: none; color: #576173; font-size: 0.72rem; padding: 4px 11px; cursor: pointer; }
+    .th-seg button.on { background: #E8ECF2; color: #0F172A; }
     #top-holdings-map-wrap { padding: 16px 22px 14px; }
-    #top-holdings-map { position: relative; width: 100%; height: 380px; }
+    #top-holdings-map { position: relative; width: 100%; height: 300px; }
     .th-tile {
-      position: absolute; box-sizing: border-box; border: 2px solid #161b22; border-radius: 6px;
+      position: absolute; box-sizing: border-box; border: 2px solid #FFFFFF; border-radius: 6px;
       overflow: hidden; padding: 8px 9px; cursor: pointer; transition: filter 0.12s, box-shadow 0.12s;
     }
     @media (hover: hover) {
-      .th-tile:hover { filter: brightness(1.15); box-shadow: inset 0 0 0 2px #e6edf3; }
+      .th-tile:hover { filter: brightness(1.15); box-shadow: inset 0 0 0 2px #0F172A; }
       .th-tile.rest:hover { filter: none; box-shadow: none; }
     }
     .th-tile.rest { cursor: default; }
@@ -358,11 +361,11 @@
     .th-ticker { opacity: 0.8; line-height: 1.35; }
     .th-pct { font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; }
     .th-routes { font-size: 11px; opacity: 0.8; margin-top: 6px; line-height: 1.4; }
-    .th-legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 0.7rem; color: #8b949e; margin-top: 12px; }
+    .th-legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 0.7rem; color: #576173; margin-top: 12px; }
     .th-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
     @media (max-width: 768px) {
       #top-holdings-map-wrap { padding: 12px 12px 10px; }
-      #top-holdings-map { height: 300px; }
+      #top-holdings-map { height: 260px; }
       #top-holdings-card .table-card-header { flex-wrap: wrap; gap: 8px; }
       #top-holdings-card .th-controls { width: 100%; justify-content: space-between; }
       .th-legend .th-legend-note { display: none; }
@@ -370,38 +373,38 @@
 
     .top-hold-row {
       display: flex; align-items: center; gap: 12px;
-      padding: 9px 22px; border-bottom: 1px solid #161b22;
+      padding: 9px 22px; border-bottom: 1px solid #FFFFFF;
       cursor: pointer; transition: background 0.1s;
     }
     .top-hold-row:last-child { border-bottom: none; }
-    .top-hold-row:hover { background: #1c2129; }
+    .top-hold-row:hover { background: #F1F4F9; }
     .top-hold-symbol {
       font-family: 'SF Mono','Fira Code',monospace;
-      font-size: 0.75rem; font-weight: 600; color: #58a6ff; width: 68px; flex-shrink: 0;
+      font-size: 0.75rem; font-weight: 600; color: #3451D1; width: 68px; flex-shrink: 0;
     }
-    .top-hold-name { flex: 1; font-size: 0.8rem; color: #8b949e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .top-hold-bar { width: 96px; flex-shrink: 0; height: 4px; background: #21262d; border-radius: 2px; overflow: hidden; }
-    .top-hold-bar-fill { height: 100%; background: #1f6feb; border-radius: 2px; }
-    .top-hold-pct { font-size: 0.8rem; color: #c9d1d9; min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
-    .top-hold-chevron { color: #30363d; font-size: 1rem; flex-shrink: 0; transition: color 0.1s; }
-    .top-hold-row:hover .top-hold-chevron { color: #8b949e; }
+    .top-hold-name { flex: 1; font-size: 0.8rem; color: #576173; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .top-hold-bar { width: 96px; flex-shrink: 0; height: 4px; background: #E8ECF2; border-radius: 2px; overflow: hidden; }
+    .top-hold-bar-fill { height: 100%; background: #3451D1; border-radius: 2px; }
+    .top-hold-pct { font-size: 0.8rem; color: #334155; min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+    .top-hold-chevron { color: #DDE3EA; font-size: 1rem; flex-shrink: 0; transition: color 0.1s; }
+    .top-hold-row:hover .top-hold-chevron { color: #576173; }
 
     /* Demo banner */
     .demo-banner {
-      background: #161b22; border: 1px solid #9e6a03; border-radius: 8px;
+      background: #FFFFFF; border: 1px solid #EBCB8B; border-radius: 8px;
       padding: 12px 16px; margin-bottom: 20px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .demo-banner-label { font-size: 0.72rem; font-weight: 600; color: #d29922; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; }
-    .demo-banner-body  { font-size: 0.82rem; color: #8b949e; line-height: 1.4; }
-    .btn-demo-clear { flex-shrink: 0; border-color: #9e6a03 !important; color: #d29922 !important; }
-    .btn-demo-clear:hover { border-color: #d29922 !important; color: #e6c060 !important; }
+    .demo-banner-label { font-size: 0.72rem; font-weight: 600; color: #B76E00; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; }
+    .demo-banner-body  { font-size: 0.82rem; color: #576173; line-height: 1.4; }
+    .btn-demo-clear { flex-shrink: 0; border-color: #EBCB8B !important; color: #B76E00 !important; }
+    .btn-demo-clear:hover { border-color: #B76E00 !important; color: #B76E00 !important; }
 
     /* Exclusions notice */
     #limited-data-notice {
       margin-bottom: 20px; padding: 11px 15px;
-      background: #161b22; border: 1px solid #21262d; border-radius: 8px;
-      font-size: 0.8rem; color: #8b949e; line-height: 1.8;
+      background: #FFFFFF; border: 1px solid #E8ECF2; border-radius: 8px;
+      font-size: 0.8rem; color: #576173; line-height: 1.8;
     }
 
     /* Buttons */
@@ -411,136 +414,136 @@
       white-space: nowrap;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #1f6feb; color: #fff; }
-    .btn-primary:not(:disabled):hover { background: #388bfd; }
+    .btn-primary { background: #3451D1; color: #fff; }
+    .btn-primary:not(:disabled):hover { background: #3451D1; }
     .btn-ghost {
-      background: none; border: 1px solid #30363d; color: #8b949e;
+      background: none; border: 1px solid #DDE3EA; color: #576173;
       padding: 6px 12px; font-size: 0.78rem; border-radius: 6px;
       cursor: pointer; transition: border-color 0.15s, color 0.15s;
     }
-    .btn-ghost:hover { border-color: #8b949e; color: #c9d1d9; }
-    .btn-ghost.danger:hover { border-color: #f78166; color: #f78166; }
+    .btn-ghost:hover { border-color: #576173; color: #334155; }
+    .btn-ghost.danger:hover { border-color: #D9483B; color: #D9483B; }
 
     /* ── Add holding panel ── */
     #add-panel-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      position: fixed; inset: 0; background: rgba(15,23,42,0.38);
       display: flex; align-items: center; justify-content: center;
       z-index: 200; padding: 24px;
     }
     #add-panel {
-      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+      background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px;
       width: 100%; max-width: 460px; position: relative;
     }
     .add-panel-header {
-      padding: 20px 52px 16px 24px; border-bottom: 1px solid #21262d;
+      padding: 20px 52px 16px 24px; border-bottom: 1px solid #E8ECF2;
     }
     .add-panel-header h2 {
-      font-size: 0.95rem; font-weight: 600; color: #e6edf3;
+      font-size: 0.95rem; font-weight: 600; color: #0F172A;
     }
     .add-panel-body { padding: 20px 24px 24px; }
 
     .search-wrap { position: relative; width: 100%; margin-bottom: 10px; }
     .search-input, .units-input {
-      background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
-      color: #e6edf3; font-size: 0.875rem; padding: 9px 12px;
+      background: #F7F8FC; border: 1px solid #DDE3EA; border-radius: 6px;
+      color: #0F172A; font-size: 0.875rem; padding: 9px 12px;
       outline: none; transition: border-color 0.15s; width: 100%;
     }
-    .search-input:focus, .units-input:focus { border-color: #1f6feb; }
-    .search-input::placeholder, .units-input::placeholder { color: #484f58; }
+    .search-input:focus, .units-input:focus { border-color: #3451D1; }
+    .search-input::placeholder, .units-input::placeholder { color: #6B7486; }
 
     .dropdown {
       position: absolute; top: calc(100% + 4px); left: 0; right: 0;
-      background: #161b22; border: 1px solid #30363d; border-radius: 6px;
-      z-index: 100; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 6px;
+      z-index: 100; overflow: hidden; box-shadow: 0 8px 24px rgba(15,23,42,0.12);
     }
     .dropdown-item {
       padding: 10px 14px; cursor: pointer;
       display: flex; align-items: center; gap: 10px; transition: background 0.1s;
     }
-    .dropdown-item:hover { background: #1c2129; }
+    .dropdown-item:hover { background: #F1F4F9; }
     .dropdown-symbol {
       font-family: 'SF Mono','Fira Code',monospace; font-size: 0.78rem;
-      font-weight: 600; color: #58a6ff; min-width: 72px;
+      font-weight: 600; color: #3451D1; min-width: 72px;
     }
-    .dropdown-name { flex: 1; font-size: 0.82rem; color: #c9d1d9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dropdown-exchange { font-size: 0.7rem; color: #484f58; }
+    .dropdown-name { flex: 1; font-size: 0.82rem; color: #334155; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dropdown-exchange { font-size: 0.7rem; color: #6B7486; }
 
     #units-add-wrap { margin-bottom: 10px; }
     #units-add-wrap .units-input { margin-bottom: 8px; }
 
-    .builder-error { color: #f78166; font-size: 0.8rem; margin-top: 6px; }
+    .builder-error { color: #D9483B; font-size: 0.8rem; margin-top: 6px; }
 
     .builder-divider {
       display: flex; align-items: center; gap: 12px;
-      margin: 16px 0 12px; color: #484f58;
+      margin: 16px 0 12px; color: #6B7486;
       font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
     }
     .builder-divider::before, .builder-divider::after {
-      content: ''; flex: 1; height: 1px; background: #21262d;
+      content: ''; flex: 1; height: 1px; background: #E8ECF2;
     }
 
     .cash-row { display: flex; gap: 8px; align-items: center; }
     .cash-select {
-      background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
-      color: #e6edf3; font-size: 0.875rem; padding: 9px 8px;
+      background: #F7F8FC; border: 1px solid #DDE3EA; border-radius: 6px;
+      color: #0F172A; font-size: 0.875rem; padding: 9px 8px;
       outline: none; cursor: pointer; transition: border-color 0.15s;
       width: 82px; flex-shrink: 0;
     }
-    .cash-select:focus { border-color: #1f6feb; }
+    .cash-select:focus { border-color: #3451D1; }
     .cash-row .units-input { flex: 1; }
 
     /* ── Statement upload ── */
     .btn-upload {
-      width: 100%; background: #0d1117; border: 1px dashed #30363d; color: #c9d1d9;
+      width: 100%; background: #F7F8FC; border: 1px dashed #DDE3EA; color: #334155;
       border-radius: 6px; padding: 10px 12px; font-size: 0.85rem; cursor: pointer;
       transition: border-color 0.15s, color 0.15s; margin-bottom: 4px;
     }
-    .btn-upload:hover { border-color: #1f6feb; color: #e6edf3; }
+    .btn-upload:hover { border-color: #3451D1; color: #0F172A; }
     #upload-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      position: fixed; inset: 0; background: rgba(15,23,42,0.38);
       display: flex; align-items: center; justify-content: center;
       z-index: 210; padding: 24px;
     }
     #upload-panel {
-      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+      background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px;
       width: 100%; max-width: 880px; max-height: 92vh; overflow-y: auto; position: relative;
     }
     .up-field { margin-bottom: 14px; }
-    .up-label { display: block; font-size: 0.72rem; color: #8b949e; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
-    .up-note { font-size: 0.78rem; color: #8b949e; line-height: 1.55; background: #0d1117; border: 1px solid #21262d; border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; }
-    .up-file { color: #c9d1d9; font-size: 0.85rem; }
-    .up-hint { font-size: 0.72rem; color: #8b949e; margin-top: 6px; line-height: 1.5; }
+    .up-label { display: block; font-size: 0.72rem; color: #576173; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+    .up-note { font-size: 0.78rem; color: #576173; line-height: 1.55; background: #F7F8FC; border: 1px solid #E8ECF2; border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; }
+    .up-file { color: #334155; font-size: 0.85rem; }
+    .up-hint { font-size: 0.72rem; color: #576173; margin-top: 6px; line-height: 1.5; }
     .up-files { list-style: none; margin: 8px 0 0; padding: 0; }
-    .up-files li { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #c9d1d9; padding: 5px 8px; border: 1px solid #21262d; border-radius: 5px; margin-bottom: 4px; background: #0d1117; }
+    .up-files li { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #334155; padding: 5px 8px; border: 1px solid #E8ECF2; border-radius: 5px; margin-bottom: 4px; background: #F7F8FC; }
     .up-files .up-fname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .up-files .up-fsize { color: #8b949e; font-variant-numeric: tabular-nums; }
-    .up-files button { background: none; border: 1px solid #30363d; border-radius: 4px; color: #8b949e; cursor: pointer; font-size: 0.72rem; padding: 1px 6px; }
-    .up-files button:hover:not(:disabled) { color: #e6edf3; border-color: #8b949e; }
+    .up-files .up-fsize { color: #576173; font-variant-numeric: tabular-nums; }
+    .up-files button { background: none; border: 1px solid #DDE3EA; border-radius: 4px; color: #576173; cursor: pointer; font-size: 0.72rem; padding: 1px 6px; }
+    .up-files button:hover:not(:disabled) { color: #0F172A; border-color: #576173; }
     .up-files button:disabled { opacity: 0.35; cursor: default; }
-    .up-units-src { font-size: 0.66rem; color: #8b949e; margin-top: 3px; line-height: 1.35; }
-    .up-units-src.live { color: #e3b341; }
+    .up-units-src { font-size: 0.66rem; color: #576173; margin-top: 3px; line-height: 1.35; }
+    .up-units-src.live { color: #B76E00; }
     .up-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
-    .up-summary { font-size: 0.82rem; color: #c9d1d9; margin-bottom: 10px; line-height: 1.6; }
-    .up-warn-list { margin: 0 0 12px; padding: 10px 12px 10px 28px; background: #2d2208; border: 1px solid #9e6a03; border-radius: 6px; color: #e3b341; font-size: 0.78rem; line-height: 1.55; }
+    .up-summary { font-size: 0.82rem; color: #334155; margin-bottom: 10px; line-height: 1.6; }
+    .up-warn-list { margin: 0 0 12px; padding: 10px 12px 10px 28px; background: #FDF3E1; border: 1px solid #EBCB8B; border-radius: 6px; color: #B76E00; font-size: 0.78rem; line-height: 1.55; }
     .up-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    .up-table th { text-align: left; font-size: 0.66rem; color: #8b949e; text-transform: uppercase; letter-spacing: 0.07em; padding: 6px 6px; border-bottom: 1px solid #21262d; font-weight: 500; }
-    .up-table td { padding: 8px 6px; border-bottom: 1px solid #21262d; vertical-align: top; color: #c9d1d9; }
+    .up-table th { text-align: left; font-size: 0.66rem; color: #576173; text-transform: uppercase; letter-spacing: 0.07em; padding: 6px 6px; border-bottom: 1px solid #E8ECF2; font-weight: 500; }
+    .up-table td { padding: 8px 6px; border-bottom: 1px solid #E8ECF2; vertical-align: top; color: #334155; }
     .up-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .up-table input[type=text], .up-table input[type=number], .up-table select {
-      background: #0d1117; border: 1px solid #30363d; border-radius: 5px; color: #e6edf3;
+      background: #F7F8FC; border: 1px solid #DDE3EA; border-radius: 5px; color: #0F172A;
       font-size: 0.8rem; padding: 5px 7px; width: 100%; min-width: 80px;
     }
-    .up-table input:focus, .up-table select:focus { border-color: #1f6feb; outline: none; }
-    .up-row-warn { color: #e3b341; font-size: 0.72rem; margin-top: 4px; line-height: 1.45; }
-    .up-row-err { color: #f78166; font-size: 0.72rem; margin-top: 4px; line-height: 1.45; }
+    .up-table input:focus, .up-table select:focus { border-color: #3451D1; outline: none; }
+    .up-row-warn { color: #B76E00; font-size: 0.72rem; margin-top: 4px; line-height: 1.45; }
+    .up-row-err { color: #D9483B; font-size: 0.72rem; margin-top: 4px; line-height: 1.45; }
     .up-badge { display: inline-block; font-size: 0.66rem; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
-    .up-badge.ok { background: #0f2d1a; color: #3fb950; }
-    .up-badge.warn { background: #2d2208; color: #e3b341; }
-    .up-badge.needs_pick { background: #0c2d6b; color: #58a6ff; }
-    .up-badge.error { background: #3d1210; color: #f78166; }
-    .up-preview { font-size: 0.8rem; color: #c9d1d9; background: #0d1117; border: 1px solid #21262d; border-radius: 6px; padding: 10px 12px; margin-top: 14px; line-height: 1.6; }
-    .up-foot { font-size: 0.7rem; color: #484f58; margin-top: 10px; }
-    .up-spinner { color: #8b949e; font-size: 0.85rem; padding: 30px 0; text-align: center; }
+    .up-badge.ok { background: #E7F6F2; color: #0E9F8E; }
+    .up-badge.warn { background: #FDF3E1; color: #B76E00; }
+    .up-badge.needs_pick { background: #E3E8FB; color: #3451D1; }
+    .up-badge.error { background: #FDECEA; color: #D9483B; }
+    .up-preview { font-size: 0.8rem; color: #334155; background: #F7F8FC; border: 1px solid #E8ECF2; border-radius: 6px; padding: 10px 12px; margin-top: 14px; line-height: 1.6; }
+    .up-foot { font-size: 0.7rem; color: #6B7486; margin-top: 10px; }
+    .up-spinner { color: #576173; font-size: 0.85rem; padding: 30px 0; text-align: center; }
     @media (max-width: 768px) {
       #upload-overlay { align-items: flex-end; padding: 0; }
       #upload-panel { border-radius: 16px 16px 0 0; max-width: 100%; }
@@ -549,37 +552,37 @@
 
     /* ── Info modal ── */
     #info-modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      position: fixed; inset: 0; background: rgba(15,23,42,0.38);
       display: flex; align-items: center; justify-content: center;
       z-index: 200; padding: 24px;
     }
     #info-modal {
-      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+      background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px;
       width: 100%; max-width: 620px; max-height: 85vh; overflow-y: auto; position: relative;
     }
-    #info-modal { max-width: 580px; border-radius: 20px; background: #0f1319; border-color: #232a33; box-shadow: 0 30px 80px -20px rgba(0,0,0,0.7); overflow-x: hidden; }
+    #info-modal { max-width: 580px; border-radius: 20px; background: #FFFFFF; border-color: #E2E7EE; box-shadow: 0 30px 80px -20px rgba(15,23,42,0.25); overflow-x: hidden; }
     #info-modal::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 220px; pointer-events: none;
-      background: radial-gradient(420px 180px at 15% 0%, rgba(56,139,253,0.18), transparent 70%); }
+      background: radial-gradient(420px 180px at 15% 0%, rgba(52,81,209,0.08), transparent 70%); }
     .ix { position: relative; padding: 40px 40px 30px; }
-    .ix-brand { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: #7d8590; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 26px; }
+    .ix-brand { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: #5E6879; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 26px; }
     .ix-brand .logo { width: 20px; height: 20px; font-size: 0.55rem; border-radius: 6px; }
-    .ix-title { font-size: 2.3rem; font-weight: 700; color: #f0f6fc; letter-spacing: -0.035em; line-height: 1.05; margin: 0 0 12px; }
-    .ix-grad { background: linear-gradient(90deg, #58a6ff, #a5d6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .ix-sub { font-size: 0.95rem; color: #7d8590; margin: 0 0 32px; }
-    .ix-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #232a33; border: 1px solid #232a33; border-radius: 14px; overflow: hidden; margin-bottom: 28px; }
-    .ix-step { background: #0f1319; padding: 18px 16px 20px; transition: background 0.2s; }
-    .ix-step:hover { background: #141a22; }
-    .ix-icon { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #2d3540; color: #58a6ff; display: grid; place-items: center; margin-bottom: 16px; }
-    .ix-step-num { font-size: 0.68rem; color: #484f58; font-family: 'SF Mono','Fira Code',monospace; margin-bottom: 4px; }
-    .ix-step-title { font-size: 0.9rem; font-weight: 600; color: #e6edf3; margin-bottom: 4px; letter-spacing: -0.01em; }
-    .ix-step-body { font-size: 0.78rem; color: #7d8590; line-height: 1.45; }
+    .ix-title { font-size: 2.3rem; font-weight: 700; color: #0F172A; letter-spacing: -0.035em; line-height: 1.05; margin: 0 0 12px; }
+    .ix-grad { background: linear-gradient(90deg, #3451D1, #3451D1); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .ix-sub { font-size: 0.95rem; color: #5E6879; margin: 0 0 32px; }
+    .ix-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #E2E7EE; border: 1px solid #E2E7EE; border-radius: 14px; overflow: hidden; margin-bottom: 28px; }
+    .ix-step { background: #FFFFFF; padding: 18px 16px 20px; transition: background 0.2s; }
+    .ix-step:hover { background: #F1F4F9; }
+    .ix-icon { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #D5DCE5; color: #3451D1; display: grid; place-items: center; margin-bottom: 16px; }
+    .ix-step-num { font-size: 0.68rem; color: #6B7486; font-family: 'SF Mono','Fira Code',monospace; margin-bottom: 4px; }
+    .ix-step-title { font-size: 0.9rem; font-weight: 600; color: #0F172A; margin-bottom: 4px; letter-spacing: -0.01em; }
+    .ix-step-body { font-size: 0.78rem; color: #5E6879; line-height: 1.45; }
     .ix-cta { display: block; width: 100%; margin-top: 26px; padding: 12px 16px; border: none; border-radius: 10px;
-      background: #1f6feb; color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s; }
-    .ix-cta:hover { background: #388bfd; }
+      background: #3451D1; color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+    .ix-cta:hover { background: #3451D1; }
     .ix-cta:active { transform: scale(0.99); }
     .ix-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-    .ix-notes li { font-size: 0.74rem; color: #545d68; line-height: 1.45; padding-left: 14px; position: relative; }
-    .ix-notes li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 6px; height: 1px; background: #3a434e; }
+    .ix-notes li { font-size: 0.74rem; color: #6B7486; line-height: 1.45; padding-left: 14px; position: relative; }
+    .ix-notes li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 6px; height: 1px; background: #C9D1DC; }
     @media (max-width: 560px) {
       .ix { padding: 34px 22px 24px; } .ix-title { font-size: 1.9rem; }
       .ix-steps { grid-template-columns: 1fr; }
@@ -589,39 +592,39 @@
 
     /* ── Instrument detail modal ── */
     #holding-modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      position: fixed; inset: 0; background: rgba(15,23,42,0.38);
       display: flex; align-items: center; justify-content: center;
       z-index: 200; padding: 24px;
     }
     #holding-modal {
-      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+      background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px;
       width: 100%; max-width: 500px; max-height: 84vh; overflow-y: auto; position: relative;
     }
     .modal-close {
       position: absolute; top: 14px; right: 16px;
-      background: none; border: none; color: #484f58; cursor: pointer;
+      background: none; border: none; color: #6B7486; cursor: pointer;
       font-size: 1.4rem; line-height: 1; padding: 4px 6px; border-radius: 4px;
       transition: color 0.15s; z-index: 1;
     }
-    .modal-close:hover { color: #c9d1d9; }
-    .modal-header { padding: 22px 52px 18px 28px; border-bottom: 1px solid #21262d; }
-    .modal-name { font-size: 1rem; font-weight: 600; color: #e6edf3; margin-top: 5px; line-height: 1.3; }
+    .modal-close:hover { color: #334155; }
+    .modal-header { padding: 22px 52px 18px 28px; border-bottom: 1px solid #E8ECF2; }
+    .modal-name { font-size: 1rem; font-weight: 600; color: #0F172A; margin-top: 5px; line-height: 1.3; }
     .modal-body { padding: 20px 28px 24px; }
     .modal-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px 16px; margin-bottom: 4px; }
-    .modal-stat-label { font-size: 0.67rem; color: #8b949e; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 3px; }
-    .modal-stat-value { font-size: 0.88rem; color: #e6edf3; font-weight: 500; }
-    .modal-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid #21262d; }
-    .modal-section-title { font-size: 0.67rem; color: #8b949e; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+    .modal-stat-label { font-size: 0.67rem; color: #576173; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 3px; }
+    .modal-stat-value { font-size: 0.88rem; color: #0F172A; font-weight: 500; }
+    .modal-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid #E8ECF2; }
+    .modal-section-title { font-size: 0.67rem; color: #576173; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
     .modal-bar-row { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
-    .modal-bar-label { font-size: 0.77rem; color: #c9d1d9; width: 148px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .modal-bar-track { flex: 1; height: 4px; background: #21262d; border-radius: 2px; overflow: hidden; }
-    .modal-bar-fill { height: 100%; background: #1f6feb; border-radius: 2px; }
-    .modal-bar-fill.green { background: #3fb950; }
-    .modal-bar-pct { font-size: 0.73rem; color: #8b949e; min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+    .modal-bar-label { font-size: 0.77rem; color: #334155; width: 148px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .modal-bar-track { flex: 1; height: 4px; background: #E8ECF2; border-radius: 2px; overflow: hidden; }
+    .modal-bar-fill { height: 100%; background: #3451D1; border-radius: 2px; }
+    .modal-bar-fill.green { background: #0E9F8E; }
+    .modal-bar-pct { font-size: 0.73rem; color: #576173; min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
 
     .ticker {
       font-family: 'SF Mono', 'Fira Code', monospace;
-      font-size: 0.8rem; font-weight: 600; color: #58a6ff;
+      font-size: 0.8rem; font-weight: 600; color: #3451D1;
     }
 
     /* ── Mobile ── */
@@ -639,11 +642,11 @@
         z-index: 149;
         transition: left 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         box-shadow: none;
-        border-right: 1px solid #21262d;
+        border-right: 1px solid #E8ECF2;
       }
       .sidebar.mobile-open {
         left: 0;
-        box-shadow: 8px 0 32px rgba(0,0,0,0.45);
+        box-shadow: 8px 0 32px rgba(15,23,42,0.15);
       }
 
       .main-content {
@@ -699,42 +702,162 @@
       .top-hold-symbol { width: 56px; }
       .top-hold-bar { display: none; }
     }
+
+    /* ════════ Clarity layout (Dec 2026) ════════ */
+    body {
+      background: #F4F6F9; color: #0F172A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      height: auto; min-height: 100vh; overflow: auto; display: block;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    h2, .ov-total, .brand span { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+
+    header.topbar { display: block; padding: 0; background: #FFFFFF; border-bottom: 1px solid #E2E7EE; position: sticky; top: 0; z-index: 50; }
+    .topbar-inner { max-width: 1360px; margin: 0 auto; padding: 12px 28px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #0F172A; }
+    .brand span { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+    .tabs { display: flex; gap: 4px; }
+    .tab { background: none; border: 0; padding: 8px 12px; border-radius: 8px; font: inherit; font-size: 0.88rem; color: #576173; cursor: pointer; }
+    .tab:hover { color: #0F172A; background: #F1F4F9; }
+    .tab.on { color: #3451D1; background: #EEF1FD; font-weight: 600; }
+    .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-actions .base-currency-select { height: 36px; padding: 0 8px; border-radius: 8px; border: 1px solid #DDE3EA; background: #FFFFFF; color: #0F172A; font: inherit; font-size: 0.82rem; }
+    .btn-primary, .btn-secondary { height: 36px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn-primary { background: #3451D1; color: #FFFFFF; border: 0; }
+    .btn-primary:hover { background: #2B44B5; }
+    .btn-secondary { background: #FFFFFF; color: #0F172A; border: 1px solid #DDE3EA; }
+    .btn-secondary:hover { border-color: #3451D1; color: #3451D1; }
+    .topbar-actions .btn-info { margin-left: 0; width: 32px; height: 32px; }
+
+    .page { max-width: 1360px; margin: 0 auto; padding: 24px 28px 48px; display: flex; flex-direction: column; gap: 18px; }
+    #view-overview { display: flex; flex-direction: column; gap: 18px; }
+    .card, .page .chart-card, .page .table-card { background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 14px; }
+    .page .charts { margin: 0; }
+    .page .table-card { margin: 0; }
+    #demo-banner .demo-banner { margin: 0; background: #EEF1FD; border-color: #C3CDF6; }
+
+    /* Overview */
+    .overview { padding: 24px 26px; display: flex; flex-wrap: wrap; gap: 26px; align-items: stretch; }
+    .ov-value { flex: 1 1 260px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+    .ov-label { font-size: 0.82rem; color: #576173; }
+    .ov-total { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.02em; color: #0F172A; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .ov-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; color: #576173; }
+    .ov-meta .price-refresh-btn { margin: 0; }
+    .ov-meta .price-status { margin: 0; }
+    .ov-dot { color: #C9D1DC; }
+    .data-rating { align-self: flex-start; margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 0; font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .data-rating i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+    .data-rating.good { background: #E7F6F2; color: #0B6E5F; }
+    .data-rating.mid  { background: #FDF3E1; color: #8A5300; }
+    .data-rating.low  { background: #FDECEA; color: #A8322A; }
+    .ov-insights { flex: 2 1 560px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .ov-insight { flex: 1 1 200px; background: #F7F8FC; border: 1px solid #E6EAF2; border-radius: 12px; padding: 14px 16px; }
+    .ov-insight-label { font-size: 0.76rem; font-weight: 600; color: #3451D1; }
+    .ov-insight-big { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 1.55rem; font-weight: 700; color: #0F172A; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .ov-insight-text { font-size: 0.82rem; line-height: 1.45; color: #465063; }
+
+    /* Sector bars */
+    .sector-bars { display: flex; flex-direction: column; gap: 9px; }
+    .sb-row { display: grid; grid-template-columns: minmax(0, 150px) 1fr 46px; align-items: center; gap: 10px; font-size: 0.8rem; }
+    .sb-name { color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-track { height: 8px; border-radius: 4px; background: #EEF1F6; overflow: hidden; }
+    .sb-fill { display: block; height: 100%; border-radius: 4px; background: #9AA9C4; }
+    .sb-row:first-child .sb-fill { background: #3451D1; }
+    .sb-row.limited .sb-fill { background: #C5CDD8; }
+    .sb-row.limited .sb-name { color: #576173; }
+    .sb-pct { text-align: right; color: #576173; font-variant-numeric: tabular-nums; }
+
+    /* Holdings table */
+    .holdings-card { padding: 20px 22px; }
+    .hc-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+    .hc-head h2 { font-size: 0.95rem; font-weight: 600; color: #0F172A; letter-spacing: 0; text-transform: none; margin: 0; }
+    .hc-sub { font-size: 0.78rem; color: #576173; }
+    .hc-scroll { overflow-x: auto; }
+    .hc-table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 0.85rem; }
+    .hc-table th { text-align: left; font-weight: 600; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; color: #576173; padding: 0 10px 8px; white-space: nowrap; }
+    .hc-table th.r, .hc-table td.r { text-align: right; }
+    .hc-table td { padding: 9px 10px; border-top: 1px solid #EEF1F6; vertical-align: middle; }
+    .hc-table tr.excluded td { opacity: 0.5; }
+    .hc-ticker { font-weight: 600; color: #3451D1; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+    .hc-name { background: none; border: 0; padding: 0; font: inherit; color: #0F172A; cursor: pointer; text-align: left; }
+    .hc-name:hover { color: #3451D1; text-decoration: underline; }
+    .hc-stale { font-size: 0.68rem; color: #8A5300; margin-left: 6px; }
+    .hc-weight { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    .hc-wbar { width: 64px; height: 6px; border-radius: 3px; background: #EEF1F6; overflow: hidden; }
+    .hc-wbar i { display: block; height: 100%; background: #9AA9C4; }
+    .dq { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+    .dq.Full { background: #E7F6F2; color: #0B6E5F; }
+    .dq.Partial { background: #FDF3E1; color: #8A5300; }
+    .dq.Limited { background: #FDECEA; color: #A8322A; }
+    .hc-actions { display: inline-flex; gap: 2px; justify-content: flex-end; }
+    .hc-btn { background: none; border: 1px solid transparent; color: #576173; border-radius: 6px; padding: 3px 7px; font: inherit; font-size: 0.75rem; cursor: pointer; }
+    .hc-btn:hover { border-color: #DDE3EA; color: #0F172A; }
+    .hc-btn.del:hover { color: #D9483B; border-color: #F3C7C2; }
+    .hc-toggle { background: none; border: 0; cursor: pointer; color: #0E9F8E; font-size: 0.9rem; padding: 2px 4px; }
+    .hc-toggle.excluded { color: #A3ACBA; }
+    .hc-edit { display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; }
+    .hc-edit input { width: 100px; height: 30px; padding: 0 8px; border: 1px solid #DDE3EA; border-radius: 6px; font: inherit; font-size: 0.82rem; }
+    .hc-more { text-align: center; padding-top: 10px; border-top: 1px solid #EEF1F6; }
+    .hc-more:empty { display: none; }
+    .hc-more button { height: 34px; padding: 0 16px; border-radius: 8px; border: 1px solid #DDE3EA; background: #FFFFFF; color: #3451D1; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .hc-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #EEF1F6; font-size: 0.82rem; color: #576173; }
+    .hc-foot b { color: #0F172A; font-variant-numeric: tabular-nums; }
+    .hc-foot-actions { margin-left: auto; display: flex; gap: 8px; }
+    .hc-empty { padding: 26px 10px; text-align: center; color: #576173; font-size: 0.88rem; }
+
+    /* Holdings tab: only the full table */
+    body.view-holdings #view-overview, body.view-holdings .hc-more { display: none; }
+
+    .sm-only { display: none; }
+    @media (max-width: 768px) {
+      .lg-only { display: none; } .sm-only { display: inline; }
+      .hc-table .hide-sm { display: none; }
+      .hc-table { min-width: 0; }
+      .hc-table td, .hc-table th { padding-left: 6px; padding-right: 6px; }
+      .hc-table td.r { white-space: nowrap; }
+      .hc-table .sidebar-btn-edit { display: none; }
+      .hc-name { display: block; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .hc-stale { margin-left: 0; }
+      .topbar-inner { padding: 10px 16px; gap: 10px; }
+      .topbar-actions { width: 100%; margin-left: 0; }
+      .topbar-actions .btn-primary { margin-left: auto; }
+      .page { padding: 16px 14px 32px; gap: 14px; }
+      .overview { padding: 18px; gap: 18px; }
+      .ov-total { font-size: 2rem; }
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <button class="btn-menu" id="menu-btn" aria-label="Open holdings">☰</button>
-  <div class="logo">XR</div>
-  <h1>Xray Portfolio</h1>
-  <button class="btn-info" id="info-btn" title="About & how it works">?</button>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/" aria-label="Xray home">
+      <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#0F172A"/><path d="M9 9 L21 21 M21 9 L9 21" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><line x1="5" y1="15" x2="25" y2="15" stroke="#7D93F2" stroke-width="1.4"/></svg>
+      <span>Xray</span>
+    </a>
+    <nav class="tabs" aria-label="Views">
+      <button type="button" class="tab on" data-view="overview">Overview</button>
+      <button type="button" class="tab" data-view="holdings">Holdings</button>
+    </nav>
+    <div class="topbar-actions">
+      <label class="sr-only" for="base-currency-select">Show values in</label>
+      <select id="base-currency-select" class="base-currency-select">
+        <option value="USD">USD</option>
+        <option value="ZAR">ZAR</option>
+        <option value="GBP">GBP</option>
+        <option value="EUR">EUR</option>
+        <option value="AUD">AUD</option>
+        <option value="CAD">CAD</option>
+        <option value="JPY">JPY</option>
+      </select>
+      <button type="button" class="btn-secondary" id="top-upload-btn"><span class="lg-only">Upload statement</span><span class="sm-only">Upload</span></button>
+      <button type="button" class="btn-primary" id="add-holding-btn">+ Add holding</button>
+      <button type="button" class="btn-info" id="info-btn" title="About &amp; how it works" aria-label="About and how it works">?</button>
+    </div>
+  </div>
 </header>
 
-<div id="sidebar-backdrop"></div>
-
-<div class="app-layout">
-
-  <!-- ── Sidebar ── -->
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <button id="add-holding-btn" class="btn-add">+ Add Holding</button>
-    </div>
-    <div class="sidebar-list" id="sidebar-list"></div>
-    <div class="sidebar-footer">
-      <div class="sidebar-total">
-        <span class="sidebar-total-label">Total</span>
-        <span class="sidebar-total-value" id="sidebar-total-value">$0.00</span>
-      </div>
-      <div class="sidebar-actions">
-        <button id="export-btn" class="btn-ghost">Export</button>
-        <button id="clear-btn" class="btn-ghost danger">Clear</button>
-      </div>
-    </div>
-  </aside>
-
-  <!-- ── Main content ── -->
-  <div class="main-content">
-
+<main class="page">
     <!-- Demo banner -->
     <div id="demo-banner" style="display:none">
       <div class="demo-banner">
@@ -746,88 +869,28 @@
       </div>
     </div>
 
-    <!-- Stats bar -->
-    <div class="stats-bar">
-      <div class="stat-chip">
-        <div class="stat-chip-label">
-          Total Value
-          <select id="base-currency-select" class="base-currency-select">
-            <option value="USD">USD</option>
-            <option value="ZAR">ZAR</option>
-            <option value="GBP">GBP</option>
-            <option value="EUR">EUR</option>
-            <option value="AUD">AUD</option>
-            <option value="CAD">CAD</option>
-            <option value="JPY">JPY</option>
-          </select>
-        </div>
-        <div class="stat-chip-value accent" id="total-value">—</div>
-      </div>
-      <div class="stat-chip">
-        <div class="stat-chip-label">Holdings</div>
-        <div class="stat-chip-value" id="total-holdings">0</div>
-      </div>
-      <div class="stat-chip">
-        <div class="stat-chip-label">
-          Prices as of
+  <div id="view-overview">
+    <!-- Overview: value, data rating, insights -->
+    <section class="overview card">
+      <div class="ov-value">
+        <div class="ov-label">Portfolio value</div>
+        <div class="ov-total" id="total-value">—</div>
+        <div class="ov-meta">
+          <span><span id="total-holdings">0</span> holdings</span>
+          <span class="ov-dot">·</span>
+          <span>Prices: <span id="last-updated">—</span></span>
           <button id="price-refresh-btn" class="price-refresh-btn" title="Refresh prices now" aria-label="Refresh prices now">&#8635;</button>
+          <span class="price-status" id="price-status"></span>
         </div>
-        <div class="stat-chip-value" id="last-updated" style="font-size:0.95rem">—</div>
-        <div class="price-status" id="price-status"></div>
+        <button type="button" class="data-rating" id="data-rating" style="display:none"></button>
       </div>
-    </div>
-
-    <!-- Charts -->
-    <div class="charts">
-      <div class="chart-card">
-        <h2>Asset Class</h2>
-        <div class="chart-wrapper">
-          <div class="chart-canvas-wrap">
-            <canvas id="assetChart"></canvas>
-            <div class="chart-placeholder" id="assetChart-placeholder">No holdings yet</div>
-          </div>
-          <div class="legend" id="asset-legend"></div>
-        </div>
-      </div>
-      <div class="chart-card">
-        <h2>True Sector Exposure</h2>
-        <div class="chart-wrapper">
-          <div class="chart-canvas-wrap">
-            <canvas id="trueSectorChart"></canvas>
-            <div class="chart-placeholder" id="trueSectorChart-placeholder">No holdings yet</div>
-          </div>
-          <div class="legend" id="true-sector-legend"></div>
-        </div>
-        <div class="chart-note" id="true-sector-note"></div>
-      </div>
-      <div class="chart-card" id="fx-card" style="display:none">
-        <h2 title="Left: the currency you bought each investment in. Right: where the companies inside are based.">Currency Exposure</h2>
-        <svg id="fx-flow" class="fx-flow" role="img" aria-label="Currency flow from bought-in currency to underlying currency"></svg>
-        <div class="fx-hint">Click a flow or bar to see the holdings behind it.</div>
-        <div class="fx-insight" id="fx-insight"></div>
-        <div class="chart-note" id="fx-note"></div>
-      </div>
-    </div>
-
-
-    <!-- Exclusions notice -->
-    <div id="limited-data-notice" style="display:none">
-      <div id="limited-data-section" style="display:none">
-        <span style="color:#484f58">&#9888;</span>
-        Limited data &mdash; no sector split yet for:
-        <span id="limited-data-tickers" style="color:#c9d1d9; font-family:'SF Mono','Fira Code',monospace;"></span>
-      </div>
-      <div id="user-excluded-section" style="display:none">
-        <span style="color:#484f58">&#9900;</span>
-        Manually excluded from charts:
-        <span id="user-excluded-tickers" style="color:#c9d1d9; font-family:'SF Mono','Fira Code',monospace;"></span>
-      </div>
-    </div>
+      <div class="ov-insights" id="ov-insights"></div>
+    </section>
 
     <!-- Top underlying holdings -->
     <div class="table-card" id="top-holdings-card" style="display:none">
       <div class="table-card-header">
-        <h2>Top Underlying Holdings</h2>
+        <h2>Your biggest companies, all routes combined</h2>
         <div class="th-controls">
           <label class="th-rest" id="th-rest-label"><input type="checkbox" id="th-rest" /> Show rest of portfolio</label>
           <div class="th-seg" role="group" aria-label="View">
@@ -842,8 +905,62 @@
       <div id="top-holdings-container" style="display:none"></div>
     </div>
 
+    <div class="charts">
+      <div class="chart-card">
+        <h2>Asset Class</h2>
+        <div class="chart-wrapper">
+          <div class="chart-canvas-wrap">
+            <canvas id="assetChart"></canvas>
+            <div class="chart-placeholder" id="assetChart-placeholder">No holdings yet</div>
+          </div>
+          <div class="legend" id="asset-legend"></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h2>Sector Exposure</h2>
+        <div class="sector-bars" id="sector-bars"><div class="chart-placeholder" style="display:flex">No holdings yet</div></div>
+        <div class="chart-note" id="true-sector-note"></div>
+      </div>
+      <div class="chart-card" id="fx-card" style="display:none">
+        <h2 title="Left: the currency you bought each investment in. Right: where the companies inside are based.">Currency Exposure</h2>
+        <svg id="fx-flow" class="fx-flow" role="img" aria-label="Currency flow from bought-in currency to underlying currency"></svg>
+        <div class="fx-hint">Click a flow or bar to see the holdings behind it.</div>
+        <div class="chart-note" id="fx-note"></div>
+      </div>
+    </div>
+
+    <!-- Exclusions notice -->
+    <div id="limited-data-notice" style="display:none">
+      <div id="limited-data-section" style="display:none">
+        <span style="color:#6B7486">&#9888;</span>
+        Limited data &mdash; no sector split yet for:
+        <span id="limited-data-tickers" style="color:#334155; font-family:'SF Mono','Fira Code',monospace;"></span>
+      </div>
+      <div id="user-excluded-section" style="display:none">
+        <span style="color:#6B7486">&#9900;</span>
+        Manually excluded from charts:
+        <span id="user-excluded-tickers" style="color:#334155; font-family:'SF Mono','Fira Code',monospace;"></span>
+      </div>
+    </div>
   </div>
-</div>
+
+  <!-- Holdings (short on Overview, full on the Holdings tab) -->
+  <section class="card holdings-card" id="holdings-card">
+    <div class="hc-head">
+      <h2>Holdings</h2>
+      <span class="hc-sub" id="holdings-sub"></span>
+    </div>
+    <div class="hc-scroll"><table class="hc-table" id="holdings-table"></table></div>
+    <div class="hc-more" id="holdings-more"></div>
+    <div class="hc-foot">
+      <span>Total <b id="sidebar-total-value">—</b></span>
+      <span class="hc-foot-actions">
+        <button id="export-btn" class="btn-ghost">Export</button>
+        <button id="clear-btn" class="btn-ghost danger">Clear all</button>
+      </span>
+    </div>
+  </section>
+</main>
 
 <!-- ── Add holding panel ── -->
 <div id="add-panel-overlay" style="display:none">
@@ -1000,11 +1117,10 @@
 <script src="/lookthrough.js"></script>
 <script>
   const COLORS = [
-    '#1f6feb', '#3fb950', '#d29922', '#f78166',
-    '#a371f7', '#39d353', '#58a6ff', '#ff7b72',
-    '#ffa657', '#79c0ff', '#e06c75', '#56b6c2',
-    '#c678dd', '#e5c07b', '#21b2a6', '#d19a66',
-    '#be5046', '#98c379', '#61afef', '#f0a500',
+    '#3451D1', '#0E9F8E', '#E8890C', '#8B5CF6', '#5B8DEF', '#14B8A6',
+    '#F59E0B', '#EC4899', '#64748B', '#2563EB', '#0891B2', '#A16207',
+    '#7C3AED', '#DB2777', '#059669', '#9333EA', '#EA580C', '#4F46E5',
+    '#0D9488', '#CA8A04',
   ];
 
   const getColor = i => COLORS[i % COLORS.length];
@@ -1388,7 +1504,7 @@
 
     // Show the OLDEST price time, so the label never overstates freshness
     valueEl.textContent = !priced.length ? '—'
-      : stamps.length ? fmtDateTime(stamps[0]) : 'Not yet refreshed';
+      : stamps.length ? fmtDateTime(stamps[0]) : 'not yet refreshed';
 
     const staleCount = priced.filter(isPriceStale).length;
     statusEl.classList.remove('warn');
@@ -1535,9 +1651,9 @@
   }
 
   /* ── Currency exposure: flow from bought-in currency to underlying currency ── */
-  const FX_COLORS = { ZAR: '#3fb950', USD: '#1f6feb', EUR: '#a371f7', GBP: '#ffa657', JPY: '#ff7b72',
-    TWD: '#56b6c2', KRW: '#e5c07b', CNY: '#f78166', INR: '#d29922', CAD: '#e06c75', CHF: '#c678dd',
-    AUD: '#21b2a6', HKD: '#d19a66', [Lookthrough.LIMITED]: Lookthrough.LIMITED_COLOR };
+  const FX_COLORS = { ZAR: '#0E9F8E', USD: '#3451D1', EUR: '#7C3AED', GBP: '#E8890C', JPY: '#DB2777',
+    TWD: '#8B5CF6', KRW: '#0891B2', CNY: '#D9483B', INR: '#CA8A04', CAD: '#EA580C', CHF: '#9333EA',
+    AUD: '#059669', HKD: '#A16207', [Lookthrough.LIMITED]: Lookthrough.LIMITED_COLOR };
   const fxColor = (c, i) => FX_COLORS[c] || COLORS[(i + 7) % COLORS.length];
   const CURRENCY_NAMES = { ZAR: 'rand', USD: 'US dollar', EUR: 'euro', GBP: 'pound', JPY: 'yen', AUD: 'Australian dollar', CAD: 'Canadian dollar', CHF: 'Swiss franc' };
   // For "bought in ...": rand, US dollars, pounds, euros
@@ -1578,15 +1694,15 @@
       const x = side === 'L' ? xL - 6 : xR + barW + 6, anchor = side === 'L' ? 'end' : 'start';
       const cy = n.y + n.h / 2;
       return n.h >= 24
-        ? `<text x="${x}" y="${cy - 2}" text-anchor="${anchor}" fill="#e6edf3" font-size="11.5" font-weight="600">${n.name}</text>` +
-          `<text x="${x}" y="${cy + 11}" text-anchor="${anchor}" fill="#8b949e" font-size="10.5">${pct(n.value)}</text>`
-        : `<text x="${x}" y="${cy + 4}" text-anchor="${anchor}" fill="#e6edf3" font-size="10.5"><tspan font-weight="600">${n.name}</tspan>` +
-          (n.name.length > 4 ? '' : ` <tspan fill="#8b949e">${pct(n.value)}</tspan>`) + `</text>`; // long names: % in the tooltip
+        ? `<text x="${x}" y="${cy - 2}" text-anchor="${anchor}" fill="#0F172A" font-size="11.5" font-weight="600">${n.name}</text>` +
+          `<text x="${x}" y="${cy + 11}" text-anchor="${anchor}" fill="#576173" font-size="10.5">${pct(n.value)}</text>`
+        : `<text x="${x}" y="${cy + 4}" text-anchor="${anchor}" fill="#0F172A" font-size="10.5"><tspan font-weight="600">${n.name}</tspan>` +
+          (n.name.length > 4 ? '' : ` <tspan fill="#576173">${pct(n.value)}</tspan>`) + `</text>`; // long names: % in the tooltip
     };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML =
-      `<text x="${xL + barW / 2}" y="11" text-anchor="middle" fill="#8b949e" font-size="9" font-weight="600" letter-spacing="0.06em">BOUGHT IN</text>` +
-      `<text x="${xR + barW / 2}" y="11" text-anchor="middle" fill="#79c0ff" font-size="9" font-weight="600" letter-spacing="0.06em">REALLY IN</text>` +
+      `<text x="${xL + barW / 2}" y="11" text-anchor="middle" fill="#576173" font-size="9" font-weight="600" letter-spacing="0.06em">BOUGHT IN</text>` +
+      `<text x="${xR + barW / 2}" y="11" text-anchor="middle" fill="#3451D1" font-size="9" font-weight="600" letter-spacing="0.06em">REALLY IN</text>` +
       ribbons.map(r => `<path class="fx-ribbon" data-from="${r.f.from}" data-to="${r.f.to}" d="${path(r)}" fill="${fxColor(r.f.to, order[r.f.to])}" opacity="0.5"><title>${r.f.from} → ${r.f.to}: ${pct(r.f.value)} of your portfolio. Click to see the holdings.</title></path>`).join('') +
       L.map((n, i) => `<rect class="fx-node" data-from="${n.name}" x="${xL}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Bought in ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'L')).join('') +
       R.map((n, i) => `<rect class="fx-node" data-to="${n.name}" x="${xR}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Exposed to ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'R')).join('');
@@ -1625,10 +1741,10 @@
     document.getElementById('modal-content').innerHTML = `
       <div class="modal-header">
         <div class="modal-name">${thEsc(title)}</div>
-        <div style="font-size:0.82rem;color:#8b949e;margin-top:4px">${money(total)} · ${pctOfPortfolio}% of your portfolio</div>
+        <div style="font-size:0.82rem;color:#576173;margin-top:4px">${money(total)} · ${pctOfPortfolio}% of your portfolio</div>
       </div>
       <div class="modal-body">
-        <div style="font-size:0.85rem;color:#c9d1d9;line-height:1.5;margin-bottom:14px">${thEsc(explain)}</div>
+        <div style="font-size:0.85rem;color:#334155;line-height:1.5;margin-bottom:14px">${thEsc(explain)}</div>
         <div class="modal-section-title">${rows.length} holding${rows.length === 1 ? '' : 's'}</div>
         <div class="fx-rows">${rowsHtml}</div>
       </div>`;
@@ -1654,14 +1770,15 @@
     fxLast = fx;
     renderFxFlow(document.getElementById('fx-flow'), fx.trading, fx.underlying, fx.flows);
     document.getElementById('fx-note').textContent = [
-      fx.coveragePct < 100 && `We know where ${fx.coveragePct}% of your money sits. "Limited data" is funds, or parts of funds, without a country split yet.`,
-      'Right side: where the companies are based, not where they earn.',
+      'Right side: where the companies are based.',
+      fx.coveragePct < 100 && `${Math.round(100 - fx.coveragePct)}% has limited data.`,
     ].filter(Boolean).join(' ');
     // Headline: the gap between what you bought in and what you're really exposed to
     const name = CURRENCY_NAMES[baseCurrency] || baseCurrency;
     const pctOf = (list, c) => (list.find(g => g.name === c) || {}).percentage || 0;
     const bought = pctOf(fx.trading, baseCurrency), real = pctOf(fx.underlying, baseCurrency);
-    document.getElementById('fx-insight').innerHTML = Math.abs(bought - real) >= 5
+    const insightEl = document.getElementById('fx-insight'); // shown in the overview now
+    if (insightEl) insightEl.innerHTML = Math.abs(bought - real) >= 5
       ? `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(bought)}%</b> bought in ${CURRENCY_PLURALS[baseCurrency] || baseCurrency}, but only ` +
         `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(real)}%</b> really moves with the ${name}.`
       : '';
@@ -1777,7 +1894,7 @@
       <div class="modal-header">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:2px">
           <span class="ticker" style="font-size:0.82rem">${displayTicker(h.ticker)}</span>
-          ${isExcluded ? '<span style="font-size:0.68rem;color:#484f58;border:1px solid #30363d;border-radius:20px;padding:1px 7px">excluded from charts</span>' : ''}
+          ${isExcluded ? '<span style="font-size:0.68rem;color:#6B7486;border:1px solid #DDE3EA;border-radius:20px;padding:1px 7px">excluded from charts</span>' : ''}
         </div>
         <div class="modal-name">${h.name}</div>
       </div>
@@ -1806,7 +1923,7 @@
 
   /* Heat map (default) and list view of the top 15 underlying holdings.
      Tile size = estimated % of portfolio; colour = number of routes (ETFs + direct). */
-  const TH_COLOURS = [null, ['#0c2d6b', '#79c0ff'], ['#174a9c', '#cae8ff'], ['#1f6feb', '#ffffff'], ['#58a6ff', '#0d1117']];
+  const TH_COLOURS = [null, ['#E3E8FB', '#1A2A73'], ['#C3CDF6', '#14215C'], ['#8C9EEB', '#0B1440'], ['#3451D1', '#FFFFFF']];
   let thItems = [];
   let thView = (() => { try { return localStorage.getItem('xray-top-view') || 'map'; } catch { return 'map'; } })();
   let thRest = false;
@@ -1870,7 +1987,7 @@
 
     box.innerHTML = thSquarify(tiles.filter(t => t.v > 0), 0, 0, W, H, []).map(t => {
       const n = Math.min(Math.max(t.routes?.length || 1, 1), 4);
-      const [bg, fg] = t.rest ? ['#21262d', '#8b949e'] : TH_COLOURS[n];
+      const [bg, fg] = t.rest ? ['#E8ECF2', '#576173'] : TH_COLOURS[n];
       const fs = Math.max(11, Math.min(16, Math.sqrt(t.w * t.h) / 7.5));
       const ticker = t.symbol ? displayTicker(t.symbol) : '';
       let inner = '';
@@ -1967,11 +2084,11 @@
     const totalPct    = parseFloat((directPct + indirectPct).toFixed(2));
 
     const ownerRows = owners.map(o => `
-      <div style="padding:12px 14px;background:#0d1117;border:1px solid #21262d;border-left:3px solid #1f6feb;border-radius:8px;margin-bottom:8px">
+      <div style="padding:12px 14px;background:#F7F8FC;border:1px solid #E8ECF2;border-left:3px solid #3451D1;border-radius:8px;margin-bottom:8px">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
           <span class="ticker" style="font-size:0.78rem">${displayTicker(o.ticker)}</span>
-          <span style="font-size:0.85rem;color:#c9d1d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.name}</span>
-          ${o.isExcluded ? '<span style="font-size:0.63rem;color:#484f58;border:1px solid #30363d;border-radius:20px;padding:1px 6px;margin-left:auto;flex-shrink:0">excluded</span>' : ''}
+          <span style="font-size:0.85rem;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.name}</span>
+          ${o.isExcluded ? '<span style="font-size:0.63rem;color:#6B7486;border:1px solid #DDE3EA;border-radius:20px;padding:1px 6px;margin-left:auto;flex-shrink:0">excluded</span>' : ''}
         </div>
         <div style="display:flex;gap:24px">
           <div>
@@ -1980,41 +2097,41 @@
           </div>
           <div>
             <div class="modal-stat-label">% of Portfolio</div>
-            <div class="modal-stat-value" style="color:#58a6ff">${o.portfolioExposure}%</div>
+            <div class="modal-stat-value" style="color:#3451D1">${o.portfolioExposure}%</div>
           </div>
         </div>
       </div>
     `).join('');
 
     const directRow = direct ? `
-      <div style="padding:12px 14px;background:#0d1117;border:1px solid #21262d;border-left:3px solid #3fb950;border-radius:8px">
+      <div style="padding:12px 14px;background:#F7F8FC;border:1px solid #E8ECF2;border-left:3px solid #0E9F8E;border-radius:8px">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
           <span class="ticker" style="font-size:0.78rem">${displayTicker(symbol || direct.ticker)}</span>
-          <span style="font-size:0.85rem;color:#c9d1d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${direct.name || stockName || symbol}</span>
+          <span style="font-size:0.85rem;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${direct.name || stockName || symbol}</span>
         </div>
         <div>
           <div class="modal-stat-label">% of Portfolio</div>
-          <div class="modal-stat-value" style="color:#3fb950">${directPct}%</div>
+          <div class="modal-stat-value" style="color:#0E9F8E">${directPct}%</div>
         </div>
       </div>
-    ` : '<div style="color:#484f58;font-size:0.85rem">No direct holding</div>';
+    ` : '<div style="color:#6B7486;font-size:0.85rem">No direct holding</div>';
 
     const exposureSummary = `
-      <div style="margin-top:18px;padding:14px 16px;background:#0d1117;border-radius:8px;border:1px solid #21262d">
+      <div style="margin-top:18px;padding:14px 16px;background:#F7F8FC;border-radius:8px;border:1px solid #E8ECF2">
         <div style="display:flex;justify-content:space-between;margin-bottom:10px">
-          <span style="font-size:0.75rem;color:#8b949e">Direct Holding</span>
-          <span style="font-size:0.88rem;color:${directPct > 0 ? '#3fb950' : '#484f58'};font-weight:500">${directPct > 0 ? directPct + '%' : '—'}</span>
+          <span style="font-size:0.75rem;color:#576173">Direct Holding</span>
+          <span style="font-size:0.88rem;color:${directPct > 0 ? '#0E9F8E' : '#6B7486'};font-weight:500">${directPct > 0 ? directPct + '%' : '—'}</span>
         </div>
         <div style="display:flex;justify-content:space-between;margin-bottom:12px">
-          <span style="font-size:0.75rem;color:#8b949e">Indirect Holding</span>
-          <span style="font-size:0.88rem;color:#58a6ff;font-weight:500">${indirectPct}%</span>
+          <span style="font-size:0.75rem;color:#576173">Indirect Holding</span>
+          <span style="font-size:0.88rem;color:#3451D1;font-weight:500">${indirectPct}%</span>
         </div>
-        <div style="border-top:1px solid #21262d;padding-top:10px;display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:0.72rem;color:#8b949e;text-transform:uppercase;letter-spacing:0.07em">Total Estimated Exposure</span>
-          <span style="font-size:1.15rem;font-weight:600;color:#3fb950">${totalPct}%</span>
+        <div style="border-top:1px solid #E8ECF2;padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:0.72rem;color:#576173;text-transform:uppercase;letter-spacing:0.07em">Total Estimated Exposure</span>
+          <span style="font-size:1.15rem;font-weight:600;color:#0E9F8E">${totalPct}%</span>
         </div>
       </div>
-      <div style="margin-top:8px;font-size:0.7rem;color:#484f58;line-height:1.5">
+      <div style="margin-top:8px;font-size:0.7rem;color:#6B7486;line-height:1.5">
         &#9432; Rough estimate — indirect exposure is based on ETF top holdings data which may not reflect current fund composition.
       </div>`;
 
@@ -2024,10 +2141,10 @@
         ${symbol ? `<span class="ticker" style="font-size:0.78rem;margin-top:3px;display:inline-block">${symbol}</span>` : ''}
       </div>
       <div class="modal-body">
-        <div style="font-size:0.95rem;font-weight:600;color:#e6edf3;margin-bottom:16px">You hold the stock through:</div>
+        <div style="font-size:0.95rem;font-weight:600;color:#0F172A;margin-bottom:16px">You hold the stock through:</div>
         <div class="modal-section" style="margin-top:0;padding-top:0;border-top:none">
           <div class="modal-section-title">Indirect Holding (via ETFs)</div>
-          ${owners.length ? ownerRows : '<div style="color:#484f58;font-size:0.85rem">No indirect holding</div>'}
+          ${owners.length ? ownerRows : '<div style="color:#6B7486;font-size:0.85rem">No indirect holding</div>'}
         </div>
         <div class="modal-section">
           <div class="modal-section-title">Direct Holding</div>
@@ -2040,82 +2157,84 @@
     document.getElementById('holding-modal-overlay').style.display = 'flex';
   }
 
-  /* ── Sidebar ── */
+  /* ── Holdings table (Overview shows the top 5, the Holdings tab shows all) ── */
   let editingTicker = null;
+  let holdingsShowAll = false;
+  let currentView = 'overview';
+  const HOLDINGS_PREVIEW = 5;
 
   function renderSidebar(holdings) {
-    const list      = document.getElementById('sidebar-list');
+    const table     = document.getElementById('holdings-table');
+    const more      = document.getElementById('holdings-more');
     const totalBase = holdings.reduce((s, h) => s + toBase(h.units * h.currentPrice, h.currency), 0);
-
     document.getElementById('sidebar-total-value').textContent = formatBase(totalBase);
+    const accounts = [...new Set(holdings.map(h => h.account).filter(Boolean))];
+    document.getElementById('holdings-sub').textContent = holdings.length
+      ? `${holdings.length} holding${holdings.length === 1 ? '' : 's'}${accounts.length > 1 ? ` · ${accounts.length} accounts` : ''}` : '';
 
     if (!holdings.length) {
-      list.innerHTML = '<div class="sidebar-empty">No holdings yet.<br>Click <strong>+ Add Holding</strong> to get started.</div>';
+      table.innerHTML = '<tbody><tr><td class="hc-empty">No holdings yet. Click <strong>+ Add holding</strong> or <strong>Upload statement</strong> to get started.</td></tr></tbody>';
+      more.innerHTML = '';
       return;
     }
 
     const excluded = loadExcluded();
+    const rows = holdings
+      .map(h => ({ h, base: toBase(h.units * h.currentPrice, h.currency) }))
+      .sort((a, b) => b.base - a.base);
+    const showAll = holdingsShowAll || currentView === 'holdings';
+    const shown = showAll ? rows : rows.slice(0, HOLDINGS_PREVIEW);
+    const maxBase = rows[0]?.base || 1;
 
-    list.innerHTML = holdings.map(h => {
-      const nativeValue = h.units * h.currentPrice;
-      const baseValue   = toBase(nativeValue, h.currency);
-      const pct         = totalBase ? ((baseValue / totalBase) * 100).toFixed(1) : '0.0';
-      const isExcluded  = excluded.has(h.ticker);
-      const isEditing  = h.ticker === editingTicker;
-
-      const badges = [];
-      if (hasLimitedData(h)) badges.push('limited data');
-      if (h.quoteType === 'ETF' && !h.topHoldings?.length) badges.push('no holdings data');
+    table.innerHTML = `<thead><tr>
+        <th><span class="sr-only">In charts</span></th><th class="hide-sm">Ticker</th><th>Name</th><th class="hide-sm">Account</th>
+        <th class="r">Value</th><th class="r hide-sm">Weight</th><th class="r">Data</th><th class="r"><span class="sr-only">Actions</span></th>
+      </tr></thead><tbody>` + shown.map(({ h, base }) => {
+      const pct = totalBase ? (base / totalBase * 100).toFixed(1) : '0.0';
+      const isExcluded = excluded.has(h.ticker);
+      const dq = Lookthrough.dataQuality(h);
+      const dqTitle = dq.missing.length ? `Missing: ${dq.missing.join(', ')}` : 'Full look-through data';
       const stale = isPriceStale(h);
+      const t = thEsc(h.ticker);
+      return `<tr class="${isExcluded ? 'excluded' : ''}">
+        <td><button class="hc-toggle sidebar-toggle${isExcluded ? ' excluded' : ''}" data-ticker="${t}"
+          title="${isExcluded ? 'Include in charts' : 'Exclude from charts'}" aria-label="${isExcluded ? 'Include' : 'Exclude'} ${t} ${isExcluded ? 'in' : 'from'} charts">${isExcluded ? '○' : '●'}</button></td>
+        <td class="hide-sm"><span class="hc-ticker">${thEsc(displayTicker(h.ticker))}</span></td>
+        <td><button class="hc-name sidebar-name-btn" data-ticker="${t}">${thEsc(h.name || h.ticker)}</button>${stale ? `<span class="hc-stale" title="${staleTitle(h)}">stale price</span>` : ''}</td>
+        <td class="hide-sm" style="color:#576173">${thEsc(h.account || '')}</td>
+        <td class="r">${fmtNative(h.units * h.currentPrice, h.currency)}</td>
+        <td class="r hide-sm"><span class="hc-weight"><span class="hc-wbar"><i style="width:${(base / maxBase * 100).toFixed(0)}%"></i></span><span style="width:42px;color:#576173">${pct}%</span></span></td>
+        <td class="r"><span class="dq ${dq.level}" title="${dqTitle}">${dq.level}</span></td>
+        <td class="r">${h.ticker === editingTicker ? `
+          <span class="hc-edit"><input id="edit-units-input" type="number" step="any" min="0" value="${h.units}" aria-label="Units of ${t}" />
+            <button class="hc-btn sidebar-btn-save" data-ticker="${t}">Save</button><button class="hc-btn sidebar-btn-cancel">Cancel</button></span>` : `
+          <span class="hc-actions"><button class="hc-btn sidebar-btn-edit" data-ticker="${t}" title="Edit units">Edit</button>
+            <button class="hc-btn del sidebar-btn-del" data-ticker="${t}" title="Remove" aria-label="Remove ${t}">×</button></span>`}</td>
+      </tr>`;
+    }).join('') + '</tbody>';
 
-      return `
-        <div class="sidebar-item${isExcluded ? ' excluded' : ''}" data-ticker="${h.ticker}">
-          <div class="sidebar-item-top">
-            <button class="sidebar-toggle${isExcluded ? ' excluded' : ''}" data-ticker="${h.ticker}"
-              title="${isExcluded ? 'Include in charts' : 'Exclude from charts'}">
-              ${isExcluded ? '○' : '●'}
-            </button>
-            <span class="sidebar-ticker">${displayTicker(h.ticker)}</span>
-            <div class="sidebar-item-actions">
-              <button class="sidebar-btn sidebar-btn-edit" data-ticker="${h.ticker}" title="Edit units">edit</button>
-              <button class="sidebar-btn sidebar-btn-del" data-ticker="${h.ticker}" title="Remove">×</button>
-            </div>
-          </div>
-          <button class="sidebar-name-btn" data-ticker="${h.ticker}">${h.name}</button>
-          ${isEditing ? `
-            <div class="sidebar-edit-row">
-              <input class="sidebar-edit-input" id="edit-units-input" type="number" step="any" min="0"
-                value="${h.units}" placeholder="Units" />
-              <button class="sidebar-btn-save" data-ticker="${h.ticker}">Save</button>
-              <button class="sidebar-btn-cancel">Cancel</button>
-            </div>
-          ` : `
-            <div class="sidebar-item-bottom">
-              <span class="sidebar-value">${fmtNative(nativeValue, h.currency)}</span>
-              <span class="sidebar-pct">${pct}%</span>
-            </div>
-          `}
-          ${badges.length || stale ? `<div class="sidebar-badge-row">${badges.length ? `<span class="sidebar-badge">${badges.join(' · ')}</span>` : ''}${badges.length && stale ? '<span class="sidebar-badge"> · </span>' : ''}${stale ? `<span class="sidebar-badge stale" title="${staleTitle(h)}">stale price</span>` : ''}</div>` : ''}
-        </div>
-      `;
-    }).join('');
+    more.innerHTML = currentView === 'overview' && rows.length > HOLDINGS_PREVIEW
+      ? `<button type="button" id="holdings-toggle-all">${holdingsShowAll ? 'Show top 5' : `Show all ${rows.length} holdings`}</button>` : '';
+    document.getElementById('holdings-toggle-all')?.addEventListener('click', () => {
+      holdingsShowAll = !holdingsShowAll; renderSidebar(loadHoldings());
+    });
 
-    list.querySelectorAll('.sidebar-toggle').forEach(btn =>
+    table.querySelectorAll('.sidebar-toggle').forEach(btn =>
       btn.addEventListener('click', e => { e.stopPropagation(); toggleExcluded(btn.dataset.ticker); })
     );
-    list.querySelectorAll('.sidebar-name-btn').forEach(btn =>
+    table.querySelectorAll('.sidebar-name-btn').forEach(btn =>
       btn.addEventListener('click', () => showHoldingDetail(btn.dataset.ticker))
     );
-    list.querySelectorAll('.sidebar-btn-edit').forEach(btn =>
+    table.querySelectorAll('.sidebar-btn-edit').forEach(btn =>
       btn.addEventListener('click', e => { e.stopPropagation(); editingTicker = btn.dataset.ticker; renderDashboard(); })
     );
-    list.querySelectorAll('.sidebar-btn-del').forEach(btn =>
+    table.querySelectorAll('.sidebar-btn-del').forEach(btn =>
       btn.addEventListener('click', e => { e.stopPropagation(); deleteHolding(btn.dataset.ticker); })
     );
-    list.querySelectorAll('.sidebar-btn-save').forEach(btn =>
+    table.querySelectorAll('.sidebar-btn-save').forEach(btn =>
       btn.addEventListener('click', e => { e.stopPropagation(); saveEdit(btn.dataset.ticker); })
     );
-    list.querySelectorAll('.sidebar-btn-cancel').forEach(btn =>
+    table.querySelectorAll('.sidebar-btn-cancel').forEach(btn =>
       btn.addEventListener('click', e => { e.stopPropagation(); editingTicker = null; renderSidebar(loadHoldings()); })
     );
 
@@ -2127,6 +2246,64 @@
         if (e.key === 'Escape') { editingTicker = null; renderSidebar(loadHoldings()); }
       });
     }
+  }
+
+  /* ── Tabs: Overview and Holdings ── */
+  function setView(view) {
+    currentView = view;
+    document.body.classList.toggle('view-holdings', view === 'holdings');
+    document.querySelectorAll('.tab').forEach(t => {
+      const on = t.dataset.view === view;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-current', on ? 'page' : 'false');
+    });
+    renderSidebar(loadHoldings());
+    window.scrollTo({ top: 0 });
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setView(t.dataset.view)));
+
+  /* ── Overview: insights and data rating ── */
+  const CURRENCY_FORMS = Object.fromEntries(Object.keys(CURRENCY_PLURALS).map(c => [c, { one: CURRENCY_NAMES[c] || c, many: CURRENCY_PLURALS[c] }]));
+
+  function renderOverview(holdings) {
+    const opts = lookthroughOpts();
+    const box = document.getElementById('ov-insights');
+    const rating = document.getElementById('data-rating');
+    if (!holdings.length) { box.innerHTML = ''; rating.style.display = 'none'; return; }
+    const insights = Lookthrough.buildInsights({
+      top: Lookthrough.calcTopHoldings(holdings, opts),
+      sector: Lookthrough.calcSectorExposure(holdings, opts).sector,
+      fx: Lookthrough.calcCurrencyExposure(holdings, opts),
+      baseCurrency, names: CURRENCY_FORMS, displayTicker,
+    });
+    box.innerHTML = insights.map(i => `<div class="ov-insight">
+        <div class="ov-insight-label">${thEsc(i.label)}</div>
+        <div class="ov-insight-big">${thEsc(i.big)}</div>
+        <div class="ov-insight-text">${thEsc(i.text)}</div>
+      </div>`).join('');
+    const cov = Lookthrough.dataCoverage(holdings, opts);
+    rating.style.display = '';
+    rating.className = 'data-rating ' + (cov.fullPct >= 90 ? 'good' : cov.fullPct >= 60 ? 'mid' : 'low');
+    rating.innerHTML = `<i aria-hidden="true"></i>${cov.fullPct}% of your money has full look-through data`;
+    rating.title = `Full ${cov.fullPct}% · Partial ${cov.partialPct}% · Limited ${cov.limitedPct}%. Click to see each holding's data.`;
+  }
+  document.getElementById('data-rating').addEventListener('click', () => setView('holdings'));
+
+  /* ── Sector bars: top 5, the rest grouped, Limited data last ── */
+  function renderSectorBars(sector) {
+    const box = document.getElementById('sector-bars');
+    const entries = Object.entries(sector);
+    if (!entries.length) { box.innerHTML = '<div class="chart-placeholder" style="display:flex">No sector data yet</div>'; return; }
+    const LIM = Lookthrough.LIMITED;
+    const known = entries.filter(([k]) => k !== LIM);
+    const top = known.slice(0, 5);
+    const rest = known.slice(5).reduce((s, [, v]) => s + v, 0);
+    const rows = [...top, ...(rest > 0.05 ? [['Other sectors', Math.round(rest * 10) / 10]] : []), ...(sector[LIM] ? [[LIM, sector[LIM]]] : [])];
+    const max = Math.max(...rows.map(([, v]) => v));
+    box.innerHTML = rows.map(([k, v]) => `<div class="sb-row${k === LIM ? ' limited' : ''}" title="${thEsc(k)}: ${v}%">
+        <span class="sb-name">${thEsc(k)}</span>
+        <span class="sb-track"><span class="sb-fill" style="width:${(v / max * 100).toFixed(0)}%"></span></span>
+        <span class="sb-pct">${v}%</span></div>`).join('');
   }
 
   function saveEdit(ticker) {
@@ -2168,7 +2345,7 @@
     ].filter(Boolean).join(' ');
 
     renderChart('assetChart',      assetGroups);  renderLegend('asset-legend',       assetGroups);
-    renderChart('trueSectorChart', sectorGroups); renderLegend('true-sector-legend', sectorGroups);
+    renderSectorBars(sector);
 
     renderCurrencyExposure(holdings);
 
@@ -2195,6 +2372,7 @@
     }
     notice.style.display = (limitedOnly.length || userExcluded.length) ? 'block' : 'none';
 
+    renderOverview(holdings);
     renderSidebar(holdings);
   }
 
@@ -2588,7 +2766,7 @@
       st.date && `as at ${esc(st.date)}`,
       typeof st.totalValue === 'number' && `total ${esc(ccy)} ${fmtNum(st.totalValue)}`,
       `${rows.length} row${rows.length === 1 ? '' : 's'} found`,
-      readFrom && `<span style="color:#e3b341">${readFrom}</span>`,
+      readFrom && `<span style="color:#B76E00">${readFrom}</span>`,
     ].filter(Boolean).join(' · ');
 
     const wl = document.getElementById('up-warnings');
@@ -2605,7 +2783,7 @@
       let tickerCell;
       const opts = r.candidates || [];
       const cur = rowTicker(r);
-      if (isCash) tickerCell = `<span style="color:#8b949e">Cash</span>`;
+      if (isCash) tickerCell = `<span style="color:#576173">Cash</span>`;
       else if (opts.length && !r.typing) {
         const inList = opts.some(c => c.symbol === cur);
         tickerCell = `<select data-i="${i}" data-f="ticker" ${blocked ? 'disabled' : ''}>
@@ -2689,7 +2867,7 @@
     const skipped = (upResult?.rows || []).length - picked.length;
 
     const lines = [];
-    if (!account) lines.push('<span style="color:#f78166">Enter an account name.</span>');
+    if (!account) lines.push('<span style="color:#D9483B">Enter an account name.</span>');
     else {
       lines.push(`<strong>${picked.length}</strong> holding${picked.length === 1 ? '' : 's'} will be saved in <strong>${esc(account)}</strong>.`);
       lines.push(replaced.length
@@ -2818,28 +2996,8 @@
     renderDashboard();
   });
 
-  /* ── Mobile sidebar ── */
-  const sidebar         = document.querySelector('.sidebar');
-  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
-  const menuBtn         = document.getElementById('menu-btn');
-
-  function openMobileSidebar() {
-    sidebar.classList.add('mobile-open');
-    sidebarBackdrop.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeMobileSidebar() {
-    sidebar.classList.remove('mobile-open');
-    sidebarBackdrop.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-
-  menuBtn.addEventListener('click', openMobileSidebar);
-  sidebarBackdrop.addEventListener('click', closeMobileSidebar);
-
-  /* Close sidebar when add panel opens on mobile */
-  document.getElementById('add-holding-btn').addEventListener('click', closeMobileSidebar);
+  /* Header upload button opens the same upload flow */
+  document.getElementById('top-upload-btn').addEventListener('click', openUpload);
 
   /* ── Init ── */
   const DEMO_VERSION = '4'; // increment whenever DEMO_HOLDINGS changes
