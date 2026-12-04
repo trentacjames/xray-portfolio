@@ -68,10 +68,11 @@ async function extractPdfText(buffer) {
   }
   const text = pages.join('\n\n');
 
+  // Too little text means a scan or a photo: the caller sends the PDF itself to the AI instead
   if (text.replace(/--- Page \d+ ---|\s/g, '').length < 100) {
-    throw new PdfError('This PDF has no readable text (it may be a scan). Scanned statements are not supported yet.');
+    return { text: '', pageCount: pdf.numPages, scanned: true };
   }
-  return { text, pageCount: pdf.numPages };
+  return { text, pageCount: pdf.numPages, scanned: false };
 }
 
 module.exports = { extractPdfText, itemsToLines, isPdf, PdfError, MAX_PAGES };

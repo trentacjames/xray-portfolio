@@ -7,7 +7,7 @@
 //   quoteMany(symbols) -> { SYMBOL: { price, currency, name, quoteType } }
 //   search(query)      -> [{ symbol, shortname, exchange, quoteType }]
 
-const { checkLivePrice } = require('./checks');
+const { checkLivePrice, deriveUnitsFromLive } = require('./checks');
 
 // Main listing exchanges per currency, preferred when ranking search results
 const HOME_EXCHANGES = {
@@ -101,7 +101,7 @@ async function matchRows(rows, { quoteMany, search }) {
     }
   }
 
-  for (const r of live) checkLivePrice(r);
+  for (const r of live) { deriveUnitsFromLive(r); checkLivePrice(r); }
   return rows;
 }
 

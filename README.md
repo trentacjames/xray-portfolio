@@ -14,7 +14,7 @@ Xray opens every fund you hold, adds your direct shares and cash, and shows what
 
 <img src="docs/welcome.png" width="420" alt="Welcome panel: Add, X-ray, Spot doubles">
 
-1. **Add** your holdings: search a ticker and enter units, add cash, or upload a PDF broker statement (access code needed).
+1. **Add** your holdings: search a ticker and enter units, add cash, or upload a broker statement: a PDF (text or scanned) or up to 5 app screenshots (access code needed).
 2. **X-ray:** the charts show your real split by asset class, sector and currency, plus a map of the companies you own most.
 3. **Spot doubles:** click any company to see every way you own it, added up into one total.
 
@@ -27,24 +27,33 @@ No sign-up. Your portfolio is saved in your browser.
 
 ## How it's built
 
-- **Front end** (`public/index.html`): HTML, CSS, JavaScript and Chart.js. Stores your portfolio in the browser and does all the look-through maths.
+- **Front end** (`public/index.html`): HTML, CSS, JavaScript and Chart.js. Stores your portfolio in the browser and draws the charts. The look-through maths lives in `public/lookthrough.js`, which the tests also load:
+  - **Sector exposure** uses each fund's published sector split, weighted by its share of your invested money (cash excluded). Holdings with no sector data show as **Limited data**, so the other sectors are not inflated.
+  - **Top underlying holdings** add up each fund's top holdings plus every share you own directly. `NPN.JO` held directly and `NPN` inside a fund count as the same company.
+  - **Currency exposure** is a small tile next to the pie charts: a flow diagram from the currency you bought in to the currency your money really moves with. Click a flow or bar to see the holdings behind it. *Bought in* is the currency you paid in. *Really exposed to* splits each holding by where its companies are based: cash by its own currency, shares by company country, funds by their country split (e.g. STXNDQ is bought in rand but is about 97% US). Funds, or parts of funds, without country data show as **Limited data**.
 - **Server** (`src/`): Node.js and Express. Fetches market data from Yahoo Finance and handles statement uploads. Stores nothing.
 
 ```mermaid
 flowchart LR
     B[Browser<br/>portfolio + maths] -->|tickers| S[Xray server]
     S <-->|prices, sectors, holdings, FX| Y[Yahoo Finance]
-    B -->|PDF + access code| S
-    S <-->|statement text| C[Claude AI]
+    B -->|PDF or screenshots + access code| S
+    S <-->|statement text, or images| C[Claude AI]
     S -->|results| B
 ```
 
 **Statement upload:** the server reads the PDF's text in memory, Claude turns it into a list of holdings, the server checks every row and matches it to a live ticker, and you confirm before anything is saved.
 
+- **Text PDFs** send only the text, to a fast, cheap model (Claude Haiku).
+- **Scanned PDFs and screenshots** send the file itself to a stronger model (Claude Sonnet). The browser shrinks screenshots first and re-saves them, which also strips location and phone details (EXIF).
+- **Units can be fractional.** If a screenshot shows a value but no unit count, Xray works units out from the price shown, or from today's price once the ticker is matched, to 6 decimals. The review table shows where each number came from.
+
 ```
 public/index.html   front end
+public/lookthrough.js  sector and top-holdings maths (shared with tests)
 src/server.js       market-data API
-src/extract/        statement upload: access code, PDF text, Claude, checks, ticker matching
+src/extract/        statement upload: access code, file checks, PDF text, Claude, checks, ticker matching
+scripts/            eval-extract.js: compare screenshot vs PDF accuracy on your own statements (local only)
 test/               automated tests (npm test)
 docs/               screenshots
 ```
@@ -57,7 +66,7 @@ docs/               screenshots
 | `GET /api/price/:ticker` | one ticker | name, price, currency; ETFs also get sector weights and top 15 holdings; shares get sector and country |
 | `GET /api/prices?tickers=` | up to 50 tickers | a price per ticker, any it couldn't price, timestamp |
 | `GET /api/fx?currencies=` | currency codes | each currency's value in USD |
-| `POST /api/extract` | PDF (max 3MB, 15 pages) + `X-Access-Code` header | statement summary (platform, account type, date, total) and one checked row per holding |
+| `POST /api/extract` | JSON `{ files: [{ data: base64 }] }`: one PDF (text or scanned, max 15 pages) or 1–5 PNG/JPEG/WebP screenshots, max 3MB total; or a raw PDF body. Plus `X-Access-Code` header | statement summary (platform, account type, date, total), input kind (`text`, `scan`, `images`) and one checked row per holding, with `unitsSource` (`printed`, `statement_price`, `live_price`) |
 | `POST /api/extract/verify` | `X-Access-Code` header | `{ "ok": true }` or an error |
 
 Example, `GET /api/price/VOO`:
@@ -70,7 +79,7 @@ Example, `GET /api/price/VOO`:
 ## Security
 
 - **Your data stays with you.** No accounts, no database. Holdings live in your browser; the market-data endpoints only see ticker symbols.
-- **Uploads are locked and not kept.** Access code required (5 wrong tries = 15-minute lockout). The PDF is read in memory and discarded; only page and row counts are logged. Claude gets the text only, with no fields for account numbers or personal details.
+- **Uploads are locked and not kept.** Access code required (5 wrong tries = 15-minute lockout). Files are read in memory and discarded; only counts are logged. File types are checked from their contents, not their names. Text PDFs send Claude the text only; scans and screenshots send the image, with EXIF stripped in the browser. The output schema has no fields for account numbers or personal details.
 - **Secrets stay on the server.** The Claude API key and access code live in Vercel settings, not in the code or the page.
 - **Checked on the live site (20 Nov 2026):** server files (`/src/*.js`, `package.json`, `.env`, `.git`) return 404, and the page contains no keys. The front-end code is visible in any browser, as on every website, and holds nothing secret. The repo is public for the same reason; real statements never go in it.
 
@@ -81,14 +90,14 @@ git clone https://github.com/trentacjames/xray-portfolio.git
 cd xray-portfolio && npm install && npm start
 ```
 
-For statement upload, set `ANTHROPIC_API_KEY` and `XRAY_UPLOAD_CODE` first. Tests: `npm test`.
+For statement upload, set `ANTHROPIC_API_KEY` and `XRAY_UPLOAD_CODE` first. Optional: `XRAY_EXTRACT_MODEL` (text PDFs, default Haiku) and `XRAY_EXTRACT_MODEL_IMAGES` (scans and screenshots, default Sonnet). Tests: `npm test`.
 
 ## Limitations
 
 - Looks through each ETF's top 15 holdings only, so figures are estimates.
 - Some JSE ETFs use hand-entered data because Yahoo misclassifies them.
 - Yahoo's data source is unofficial and can change without notice.
-- Upload reads text PDFs only, one account at a time.
+- Upload reads one account at a time. Screenshots and scans are read less reliably than text PDFs, so every row is marked for checking.
 - Not financial advice.
 
 ## Roadmap
@@ -98,11 +107,13 @@ For statement upload, set `ANTHROPIC_API_KEY` and `XRAY_UPLOAD_CODE` first. Test
 - [x] Live price refresh on page load
 - [x] PDF statement upload with AI extraction and checks
 - [x] Heat map of top underlying holdings
+- [x] Honest sector chart (Unknown slice) and direct shares always in top holdings
+- [x] Currency exposure: bought-in vs underlying currency, flow diagram tile
 - [x] Welcome panel for new visitors
+- [x] Screenshot and scanned-statement upload, with fractional units worked out from value and price
 
 **Next**
 
-- [ ] Screenshot and scanned-statement upload
 - [ ] Same ticker in more than one account
 - [ ] Overlap summary: one table of the stocks you own through the most funds
 - [ ] Tests for the look-through maths

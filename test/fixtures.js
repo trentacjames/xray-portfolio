@@ -35,4 +35,11 @@ function blankPdf() {
   return makePdf(doc => { doc.rect(40, 40, 100, 100).stroke(); });
 }
 
-module.exports = { fakeStatement, blankPdf, makePdf };
+// Not real images: just the right first bytes, which is all the server checks
+const fakePng  = () => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 1)]);
+const fakeJpeg = () => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64, 2)]);
+const fakeWebp = () => Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBP'), Buffer.alloc(64, 3)]);
+const fakeExe  = () => Buffer.concat([Buffer.from('MZ'), Buffer.alloc(64, 4)]);
+const asFile   = buf => ({ data: buf.toString('base64') });
+
+module.exports = { fakeStatement, blankPdf, makePdf, fakePng, fakeJpeg, fakeWebp, fakeExe, asFile };

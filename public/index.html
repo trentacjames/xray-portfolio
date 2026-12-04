@@ -293,6 +293,31 @@
       justify-content: center; color: #484f58; font-size: 0.78rem; text-align: center;
     }
     .legend { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+    .chart-note { font-size: 0.7rem; color: #8b949e; margin-top: 12px; line-height: 1.5; }
+
+    /* Currency exposure tile */
+    .fx-flow { width: 100%; height: auto; max-height: 190px; display: block; margin-top: -6px; }
+    .fx-flow text { font-family: inherit; }
+    .fx-flow .fx-ribbon, .fx-flow .fx-node { transition: opacity .15s; cursor: pointer; }
+    .fx-flow .fx-node:hover { filter: brightness(1.25); }
+    .fx-hint { font-size: 0.66rem; color: #6e7681; margin-top: 2px; }
+    .fx-rows { display: flex; flex-direction: column; gap: 6px; }
+    .fx-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 12px;
+      background: #0d1117; border: 1px solid #21262d; border-radius: 8px; cursor: pointer; text-align: left; color: inherit; font: inherit; width: 100%; }
+    .fx-row:hover { border-color: #30363d; background: #11161d; }
+    .fx-row-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .fx-row-name span:last-child { font-size: 0.85rem; color: #c9d1d9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fx-row-val { font-size: 0.85rem; color: #e6edf3; font-variant-numeric: tabular-nums; text-align: right; }
+    .fx-row-sub { font-size: 0.7rem; color: #8b949e; }
+    .fx-row-sub.r { text-align: right; }
+    .fx-bar { grid-column: 1 / -1; height: 3px; background: #21262d; border-radius: 2px; overflow: hidden; }
+    .fx-bar i { display: block; height: 100%; }
+    .fx-flow:hover .fx-ribbon { opacity: 0.25; }
+    .fx-flow .fx-ribbon:hover { opacity: 0.85 !important; }
+    .fx-insight { font-size: 0.76rem; line-height: 1.45; color: #c9d1d9; margin-top: 8px; }
+    .fx-insight b { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .fx-insight:empty { display: none; }
+    .chart-note:empty { display: none; }
     .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; }
     .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .legend-name { flex: 1; color: #c9d1d9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -484,6 +509,16 @@
     .up-label { display: block; font-size: 0.72rem; color: #8b949e; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
     .up-note { font-size: 0.78rem; color: #8b949e; line-height: 1.55; background: #0d1117; border: 1px solid #21262d; border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; }
     .up-file { color: #c9d1d9; font-size: 0.85rem; }
+    .up-hint { font-size: 0.72rem; color: #8b949e; margin-top: 6px; line-height: 1.5; }
+    .up-files { list-style: none; margin: 8px 0 0; padding: 0; }
+    .up-files li { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #c9d1d9; padding: 5px 8px; border: 1px solid #21262d; border-radius: 5px; margin-bottom: 4px; background: #0d1117; }
+    .up-files .up-fname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .up-files .up-fsize { color: #8b949e; font-variant-numeric: tabular-nums; }
+    .up-files button { background: none; border: 1px solid #30363d; border-radius: 4px; color: #8b949e; cursor: pointer; font-size: 0.72rem; padding: 1px 6px; }
+    .up-files button:hover:not(:disabled) { color: #e6edf3; border-color: #8b949e; }
+    .up-files button:disabled { opacity: 0.35; cursor: default; }
+    .up-units-src { font-size: 0.66rem; color: #8b949e; margin-top: 3px; line-height: 1.35; }
+    .up-units-src.live { color: #e3b341; }
     .up-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
     .up-summary { font-size: 0.82rem; color: #c9d1d9; margin-bottom: 10px; line-height: 1.6; }
     .up-warn-list { margin: 0 0 12px; padding: 10px 12px 10px 28px; background: #2d2208; border: 1px solid #9e6a03; border-radius: 6px; color: #e3b341; font-size: 0.78rem; line-height: 1.55; }
@@ -763,24 +798,23 @@
           </div>
           <div class="legend" id="true-sector-legend"></div>
         </div>
+        <div class="chart-note" id="true-sector-note"></div>
       </div>
-      <div class="chart-card" id="currency-chart-card" style="display:none">
-        <h2>Currency Exposure</h2>
-        <div class="chart-wrapper">
-          <div class="chart-canvas-wrap">
-            <canvas id="currencyChart"></canvas>
-            <div class="chart-placeholder" id="currencyChart-placeholder">No holdings yet</div>
-          </div>
-          <div class="legend" id="currency-legend"></div>
-        </div>
+      <div class="chart-card" id="fx-card" style="display:none">
+        <h2 title="Left: the currency you bought each investment in. Right: where the companies inside are based.">Currency Exposure</h2>
+        <svg id="fx-flow" class="fx-flow" role="img" aria-label="Currency flow from bought-in currency to underlying currency"></svg>
+        <div class="fx-hint">Click a flow or bar to see the holdings behind it.</div>
+        <div class="fx-insight" id="fx-insight"></div>
+        <div class="chart-note" id="fx-note"></div>
       </div>
     </div>
+
 
     <!-- Exclusions notice -->
     <div id="limited-data-notice" style="display:none">
       <div id="limited-data-section" style="display:none">
         <span style="color:#484f58">&#9888;</span>
-        Limited classification data &mdash; excluded from charts:
+        Limited data &mdash; no sector split yet for:
         <span id="limited-data-tickers" style="color:#c9d1d9; font-family:'SF Mono','Fira Code',monospace;"></span>
       </div>
       <div id="user-excluded-section" style="display:none">
@@ -819,7 +853,7 @@
       <h2>Add Holding</h2>
     </div>
     <div class="add-panel-body">
-      <button id="open-upload-btn" class="btn-upload">&#8679; Upload a statement (PDF)</button>
+      <button id="open-upload-btn" class="btn-upload">&#8679; Upload a statement or screenshots</button>
       <div class="builder-divider">or search</div>
       <div class="search-wrap">
         <input id="search-input" class="search-input" type="text"
@@ -858,9 +892,9 @@
 
       <div id="up-step-form">
         <div class="up-note">
-          Your PDF is sent to the Xray server and to Anthropic's Claude AI to read the holdings.
-          It is not stored, and nothing is kept after the holdings are returned to your browser.
-          The AI sees everything printed on the statement, including your name.
+          Your statement or screenshots are sent to the Xray server and to Anthropic's Claude AI to read the holdings.
+          Nothing is stored, and nothing is kept after the holdings are returned to your browser.
+          The AI sees everything in the file, including your name, so crop out personal details from screenshots first.
           Statement upload is invite-only for now, so you need an access code.
         </div>
         <div class="up-field">
@@ -874,8 +908,11 @@
           <datalist id="up-account-list"></datalist>
         </div>
         <div class="up-field">
-          <label class="up-label" for="up-file">Statement PDF (max 3MB, 15 pages)</label>
-          <input id="up-file" class="up-file" type="file" accept="application/pdf,.pdf" />
+          <label class="up-label" for="up-file">Statement PDF or screenshots</label>
+          <input id="up-file" class="up-file" type="file" multiple
+            accept="application/pdf,.pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" />
+          <div class="up-hint">One PDF (max 3MB, 15 pages, scans are fine) or up to 5 screenshots of one account, in scroll order.</div>
+          <ul id="up-file-list" class="up-files"></ul>
         </div>
         <div id="up-form-error" class="builder-error" style="display:none"></div>
         <div class="up-actions">
@@ -927,7 +964,7 @@
         <div class="ix-step">
           <div class="ix-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
           <div class="ix-step-num">01</div><div class="ix-step-title">Add</div>
-          <div class="ix-step-body">Search a ticker, or drop in a broker PDF.</div>
+          <div class="ix-step-body">Search a ticker, or drop in a broker PDF or screenshots.</div>
         </div>
         <div class="ix-step">
           <div class="ix-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></div>
@@ -943,7 +980,7 @@
 
       <ul class="ix-notes">
         <li>Tap the dot on a holding to hide it from the charts.</li>
-        <li>Saved in your browser. Uploaded PDFs are read, then binned. Upload needs an access code.</li>
+        <li>Saved in your browser. Uploaded statements and screenshots are read, then binned. Upload needs an access code.</li>
         <li>Live Yahoo Finance data, top fund holdings only. Treat numbers as estimates.</li>
       </ul>
 
@@ -960,6 +997,7 @@
   </div>
 </div>
 
+<script src="/lookthrough.js"></script>
 <script>
   const COLORS = [
     '#1f6feb', '#3fb950', '#d29922', '#f78166',
@@ -979,6 +1017,10 @@
   /* ── FX rates (all expressed as USD per 1 unit of that currency) ── */
   let fxRates     = { USD: 1 };
   let baseCurrency = localStorage.getItem('xray-base-currency') || 'USD';
+
+  // Units can be fractional (e.g. 0.045171 shares): show up to 6 decimals, no trailing zeros
+  const fmtUnits = n => (typeof n === 'number' && isFinite(n))
+    ? n.toLocaleString(undefined, { maximumFractionDigits: 6 }) : '–';
 
   function toBase(amount, fromCurrency) {
     if (!fromCurrency || fromCurrency === baseCurrency) return amount;
@@ -1039,6 +1081,9 @@
 
     /* Satrix Nasdaq 100 ETF — 30 April 2026 */
     'STXNDQ': {
+      /* Country split: Investing.com region data (North America 97.44%), accessed 4 Dec 2026.
+         Satrix's own MDD has no country split. */
+      countryWeightings: { 'United States': 97.44, 'Other': 2.56 },
       sectorWeightings: {
         'Technology':             53.73,
         'Communications':         15.10,
@@ -1067,7 +1112,9 @@
     },
 
     /* Satrix MSCI India Feeder ETF — 30 April 2026 */
-    'SATIND': {
+    'STXNDA': {
+      /* MSCI India: Indian companies only */
+      countryWeightings: { 'India': 100 },
       sectorWeightings: {
         'Financials':             28.48,
         'Consumer Discretionary': 12.10,
@@ -1097,6 +1144,8 @@
 
     /* Satrix MSCI Emerging Markets ETF — 30 April 2026 */
     'STXEMG': {
+      /* Country split: MSCI EM IMI via iShares Core MSCI EM (P&I ETF data, accessed 4 Dec 2026) */
+      countryWeightings: { 'Taiwan': 27.33, 'South Korea': 19.90, 'China': 16.96, 'India': 12.48, 'Other': 23.32 },
       sectorWeightings: {
         'Technology':             34.74,
         'Financials':             18.91,
@@ -1126,6 +1175,8 @@
 
     /* Satrix S&P 500 ETF — 30 April 2026 */
     'STX500': {
+      /* S&P 500: US companies */
+      countryWeightings: { 'United States': 100 },
       sectorWeightings: {
         'Technology':             34.95,
         'Financials':             12.00,
@@ -1154,15 +1205,24 @@
     },
 
   };
+  // Earlier versions used SATIND for Satrix MSCI India; its JSE code is STXNDA
+  FALLBACK_ETF_DATA.SATIND = FALLBACK_ETF_DATA.STXNDA;
 
   /* ── Demo portfolio (loaded on first visit when no holdings exist) ── */
+  /* Demo: a South African investor. Most money is in rand-bought Satrix ETFs
+     that hold offshore companies, plus a smaller dollar account. This shows the
+     currency card at its clearest: mostly bought in rand, mostly not in rand.
+     Rand prices: Satrix NAVs (4 Dec 2026) or latest JSE close; live prices
+     replace them on load. */
   const DEMO_HOLDINGS = [
 
-    /* ── Core ETFs ─────────────────────────────────────────────────── */
+    /* ── Offshore account (bought in USD) ───────────────────────────── */
     {
       ticker: 'VT', name: 'Vanguard Total World Stock ETF',
-      units: 200, currentPrice: 118.40, currency: 'USD',
+      units: 60, currentPrice: 118.40, currency: 'USD',
       account: 'Demo', quoteType: 'ETF',
+      /* Country split: Schwab top 10 countries, accessed 4 Dec 2026 */
+      countryWeightings: { 'United States': 62.21, 'Japan': 5.81, 'Taiwan': 3.15, 'Canada': 3.04, 'United Kingdom': 3.03, 'China': 2.50, 'Switzerland': 2.23, 'South Korea': 2.11, 'Germany': 1.74, 'France': 1.67, 'Other': 12.51 },
       sectorWeightings: {
         'Technology': 25.5, 'Financials': 16.2, 'Industrials': 11.8,
         'Healthcare': 10.5, 'Consumer Discretionary': 9.8, 'Communications': 7.8,
@@ -1184,8 +1244,9 @@
     },
     {
       ticker: 'VOO', name: 'Vanguard S&P 500 ETF',
-      units: 20, currentPrice: 548.60, currency: 'USD',
+      units: 8, currentPrice: 548.60, currency: 'USD',
       account: 'Demo', quoteType: 'ETF',
+      countryWeightings: { 'United States': 100 }, /* S&P 500 */
       sectorWeightings: {
         'Technology': 32.8, 'Communications': 8.9, 'Financials': 13.4,
         'Healthcare': 11.5, 'Consumer Discretionary': 10.2, 'Industrials': 8.7,
@@ -1206,32 +1267,10 @@
       ],
     },
     {
-      ticker: 'IEMG', name: 'iShares Core MSCI Emerging Markets ETF',
-      units: 150, currentPrice: 54.20, currency: 'USD',
-      account: 'Demo', quoteType: 'ETF',
-      sectorWeightings: {
-        'Technology': 24.8, 'Financials': 22.3, 'Consumer Discretionary': 13.1,
-        'Communications': 7.5, 'Materials': 7.8, 'Industrials': 7.2,
-        'Energy': 5.1, 'Healthcare': 4.0, 'Consumer Staples': 3.8,
-        'Utilities': 2.3, 'Real Estate': 2.1,
-      },
-      topHoldings: [
-        { symbol: 'TSM',          name: 'Taiwan Semiconductor Mfg Co', pct: 10.84 },
-        { symbol: '005930.KS',    name: 'Samsung Electronics',          pct:  3.82 },
-        { symbol: 'TCEHY',        name: 'Tencent Holdings',             pct:  3.46 },
-        { symbol: 'BABA',         name: 'Alibaba Group Holding',        pct:  2.18 },
-        { symbol: 'RELIANCE.NS',  name: 'Reliance Industries',          pct:  1.74 },
-        { symbol: '000660.KS',    name: 'SK Hynix Inc',                 pct:  1.62 },
-        { symbol: 'HDFCBANK.NS',  name: 'HDFC Bank Ltd',                pct:  1.54 },
-        { symbol: '3690.HK',      name: 'Meituan',                      pct:  1.08 },
-        { symbol: '2454.TW',      name: 'MediaTek Inc',                 pct:  0.96 },
-        { symbol: 'JD',           name: 'JD.com Inc',                   pct:  0.88 },
-      ],
-    },
-    {
       ticker: 'VDC', name: 'Vanguard Consumer Staples ETF',
-      units: 30, currentPrice: 198.40, currency: 'USD',
+      units: 10, currentPrice: 198.40, currency: 'USD',
       account: 'Demo', quoteType: 'ETF',
+      countryWeightings: { 'United States': 100 }, /* US consumer staples */
       sectorWeightings: { 'Consumer Staples': 100.0 },
       topHoldings: [
         { symbol: 'PG',   name: 'Procter & Gamble Co',         pct: 14.82 },
@@ -1246,17 +1285,34 @@
         { symbol: 'KMB',  name: 'Kimberly-Clark Corp',          pct:  2.86 },
       ],
     },
+
+    /* ── Rand account: bought in ZAR, mostly offshore underneath ───── */
+    /* Sector, top holdings and country split come from FALLBACK_ETF_DATA */
     {
-      ticker: 'STXNDQ.JO', name: 'Satrix Nasdaq 100 Feeder ETF',
-      units: 4000, currentPrice: 7.82, currency: 'ZAR',
+      ticker: 'STXNDQ.JO', name: 'Satrix Nasdaq 100 ETF',
+      units: 700, currentPrice: 272.74, currency: 'ZAR',
       account: 'Demo', quoteType: 'ETF',
-      /* sector + holdings auto-applied from FALLBACK_ETF_DATA */
+    },
+    {
+      ticker: 'STX500.JO', name: 'Satrix S&P 500 ETF',
+      units: 1500, currentPrice: 135.70, currency: 'ZAR',
+      account: 'Demo', quoteType: 'ETF',
+    },
+    {
+      ticker: 'STXEMG.JO', name: 'Satrix MSCI Emerging Markets ETF',
+      units: 1200, currentPrice: 84.99, currency: 'ZAR',
+      account: 'Demo', quoteType: 'ETF',
+    },
+    {
+      ticker: 'STXNDA.JO', name: 'Satrix MSCI India ETF',
+      units: 900, currentPrice: 71.20, currency: 'ZAR',
+      account: 'Demo', quoteType: 'ETF',
     },
 
     /* ── Individual stocks ──────────────────────────────────────────── */
     {
       ticker: 'AAPL', name: 'Apple Inc',
-      units: 20, currentPrice: 208.50, currency: 'USD',
+      units: 15, currentPrice: 208.50, currency: 'USD',
       account: 'Demo', quoteType: 'EQUITY',
       sector: 'Technology', country: 'United States',
     },
@@ -1282,7 +1338,7 @@
     /* ── Cash ───────────────────────────────────────────────────────── */
     {
       ticker: 'CASH_USD', name: 'Cash (USD)',
-      units: 8500, currentPrice: 1, currency: 'USD',
+      units: 3000, currentPrice: 1, currency: 'USD',
       account: 'Demo', quoteType: 'CASH',
     },
     {
@@ -1414,6 +1470,7 @@
         h.quoteType = 'ETF';
         if (!h.sectorWeightings && fb.sectorWeightings) h.sectorWeightings = fb.sectorWeightings;
         if (!h.topHoldings      && fb.topHoldings)      h.topHoldings      = fb.topHoldings;
+        if (!h.countryWeightings && fb.countryWeightings) h.countryWeightings = fb.countryWeightings;
       }
       return holdings;
     } catch { return []; }
@@ -1466,7 +1523,8 @@
     const groups = {};
     for (const h of holdings) {
       if (excluded.has(h.ticker)) continue;
-      if (hasLimitedData(h)) continue;
+      // Asset class only needs the holding's type; region needs classification data
+      if (key !== 'assetClass' && hasLimitedData(h)) continue;
       const k = key === 'assetClass' ? getAssetClass(h) : getRegion(h);
       if (!k) continue;
       groups[k] = (groups[k] || 0) + toBase(h.units * h.currentPrice, h.currency);
@@ -1476,59 +1534,147 @@
       .sort((a, b) => b.value - a.value);
   }
 
-  function calcCurrencyBreakdown(holdings) {
-    const excluded = loadExcluded();
-    const total = holdings.reduce((s, h) => {
-      if (excluded.has(h.ticker)) return s;
-      return s + toBase(h.units * h.currentPrice, h.currency);
-    }, 0);
-    if (!total) return [];
-    const groups = {};
-    for (const h of holdings) {
-      if (excluded.has(h.ticker)) continue;
-      const c = h.currency || 'USD';
-      groups[c] = (groups[c] || 0) + toBase(h.units * h.currentPrice, h.currency);
-    }
-    return Object.entries(groups)
-      .map(([name, value]) => ({ name, percentage: parseFloat(((value / total) * 100).toFixed(1)) }))
-      .sort((a, b) => b.percentage - a.percentage);
-  }
+  /* ── Currency exposure: flow from bought-in currency to underlying currency ── */
+  const FX_COLORS = { ZAR: '#3fb950', USD: '#1f6feb', EUR: '#a371f7', GBP: '#ffa657', JPY: '#ff7b72',
+    TWD: '#56b6c2', KRW: '#e5c07b', CNY: '#f78166', INR: '#d29922', CAD: '#e06c75', CHF: '#c678dd',
+    AUD: '#21b2a6', HKD: '#d19a66', [Lookthrough.LIMITED]: Lookthrough.LIMITED_COLOR };
+  const fxColor = (c, i) => FX_COLORS[c] || COLORS[(i + 7) % COLORS.length];
+  const CURRENCY_NAMES = { ZAR: 'rand', USD: 'US dollar', EUR: 'euro', GBP: 'pound', JPY: 'yen', AUD: 'Australian dollar', CAD: 'Canadian dollar', CHF: 'Swiss franc' };
+  // For "bought in ...": rand, US dollars, pounds, euros
+  const CURRENCY_PLURALS = { ZAR: 'rand', USD: 'US dollars', EUR: 'euros', GBP: 'pounds', JPY: 'yen', AUD: 'Australian dollars', CAD: 'Canadian dollars', CHF: 'Swiss francs' };
+  let fxLast = null;
 
-  function calcLookthrough(holdings) {
-    const excluded = loadExcluded();
-    const total = holdings.reduce((s, h) => s + toBase(h.units * h.currentPrice, h.currency), 0);
-    if (!total) return { sector: {} };
-    const sector = {};
-    for (const h of holdings) {
-      if (excluded.has(h.ticker)) continue;
-      const w = toBase(h.units * h.currentPrice, h.currency) / total;
-      const sectorData = h.sectorWeightings || (h.sector ? { [h.sector]: 100 } : null);
-      if (sectorData) {
-        for (const [k, pct] of Object.entries(sectorData))
-          sector[k] = (sector[k] || 0) + w * pct;
-      }
-    }
-    const sum = Object.values(sector).reduce((s, v) => s + v, 0);
-    if (!sum) return { sector: {} };
-    return {
-      sector: Object.fromEntries(
-        Object.entries(sector)
-          .map(([k, v]) => [k, parseFloat((v / sum * 100).toFixed(1))])
-          .sort((a, b) => b[1] - a[1])
-      ),
+
+
+  function renderFxFlow(svg, trading, underlying, flows) {
+    const W = 320, H = 190, top = 22, gap = 5, barW = 11, xL = 50, xR = W - 84 - barW; // right side fits "Limited data"
+    const total = trading.reduce((s, g) => s + g.value, 0);
+    const layout = (groups) => {
+      // Many small currencies: tighter gaps, so the bigger bars stay tall enough to label
+      const g = groups.length > 1 ? Math.min(gap, 24 / (groups.length - 1)) : 0;
+      const usable = H - top - 6 - g * (groups.length - 1);
+      let y = top;
+      return groups.map(grp => { const h = Math.max(1.5, grp.value / total * usable); const n = { ...grp, y, h, used: 0 }; y += h + g; return n; });
     };
+    const L = layout(trading), R = layout(underlying);
+    const byName = arr => Object.fromEntries(arr.map(n => [n.name, n]));
+    const LN = byName(L), RN = byName(R);
+    const order = Object.fromEntries(underlying.map((g, i) => [g.name, i]));
+    const lorder = Object.fromEntries(trading.map((g, i) => [g.name, i]));
+    const scale = n => n.h / n.value;
+    const sortedForLeft = [...flows].sort((a, b) => lorder[a.from] - lorder[b.from] || order[a.to] - order[b.to]);
+    const ribbons = [];
+    for (const f of sortedForLeft) ribbons.push({ f, y0: 0 });
+    // Left offsets in left order, right offsets in right order
+    for (const r of ribbons) { const n = LN[r.f.from]; r.h0 = r.f.value * scale(n); r.y0 = n.y + n.used; n.used += r.h0; }
+    [...ribbons].sort((a, b) => order[a.f.to] - order[b.f.to] || lorder[a.f.from] - lorder[b.f.from])
+      .forEach(r => { const n = RN[r.f.to]; r.h1 = r.f.value * scale(n); r.y1 = n.y + n.used; n.used += r.h1; });
+
+    const pct = v => `${(v / total * 100).toFixed(v / total < 0.1 ? 1 : 0)}%`;
+    const x0 = xL + barW, x1 = xR, mx = (x0 + x1) / 2;
+    const path = r => `M${x0},${r.y0} C${mx},${r.y0} ${mx},${r.y1} ${x1},${r.y1} L${x1},${r.y1 + r.h1} C${mx},${r.y1 + r.h1} ${mx},${r.y0 + r.h0} ${x0},${r.y0 + r.h0} Z`;
+    const label = (n, side) => {
+      if (n.h < 9) return '';
+      const x = side === 'L' ? xL - 6 : xR + barW + 6, anchor = side === 'L' ? 'end' : 'start';
+      const cy = n.y + n.h / 2;
+      return n.h >= 24
+        ? `<text x="${x}" y="${cy - 2}" text-anchor="${anchor}" fill="#e6edf3" font-size="11.5" font-weight="600">${n.name}</text>` +
+          `<text x="${x}" y="${cy + 11}" text-anchor="${anchor}" fill="#8b949e" font-size="10.5">${pct(n.value)}</text>`
+        : `<text x="${x}" y="${cy + 4}" text-anchor="${anchor}" fill="#e6edf3" font-size="10.5"><tspan font-weight="600">${n.name}</tspan>` +
+          (n.name.length > 4 ? '' : ` <tspan fill="#8b949e">${pct(n.value)}</tspan>`) + `</text>`; // long names: % in the tooltip
+    };
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML =
+      `<text x="${xL + barW / 2}" y="11" text-anchor="middle" fill="#8b949e" font-size="9" font-weight="600" letter-spacing="0.06em">BOUGHT IN</text>` +
+      `<text x="${xR + barW / 2}" y="11" text-anchor="middle" fill="#79c0ff" font-size="9" font-weight="600" letter-spacing="0.06em">REALLY IN</text>` +
+      ribbons.map(r => `<path class="fx-ribbon" data-from="${r.f.from}" data-to="${r.f.to}" d="${path(r)}" fill="${fxColor(r.f.to, order[r.f.to])}" opacity="0.5"><title>${r.f.from} → ${r.f.to}: ${pct(r.f.value)} of your portfolio. Click to see the holdings.</title></path>`).join('') +
+      L.map((n, i) => `<rect class="fx-node" data-from="${n.name}" x="${xL}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Bought in ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'L')).join('') +
+      R.map((n, i) => `<rect class="fx-node" data-to="${n.name}" x="${xR}" y="${n.y}" width="${barW}" height="${n.h}" rx="3" fill="${fxColor(n.name, i)}"><title>Exposed to ${n.name}: ${pct(n.value)}</title></rect>` + label(n, 'R')).join('');
   }
 
-  function lookthroughToGroups(obj, threshold = 2) {
-    let other = 0;
-    const groups = [];
-    for (const [name, pct] of Object.entries(obj)) {
-      if (pct >= threshold) groups.push({ name, percentage: pct });
-      else other += pct;
-    }
-    if (other > 0) groups.push({ name: 'Other', percentage: parseFloat(other.toFixed(1)) });
-    return groups;
+
+  // Pop-up listing the holdings behind a ribbon (from → to), a bought-in bar (from) or a really-in bar (to)
+  function showCurrencyDetail(sel) {
+    if (!fxLast) return;
+    const LIM = Lookthrough.LIMITED;
+    const { rows, total, pctOfPortfolio } = Lookthrough.currencyContributors(fxLast, sel);
+    if (!rows.length) return;
+    const sym = CURRENCY_SYMBOLS[baseCurrency] || baseCurrency + ' ';
+    const money = v => sym + Math.round(v).toLocaleString();
+    const color = fxColor(sel.to || sel.from, 0);
+    const title = sel.from && sel.to ? `${sel.from} → ${sel.to}` : sel.from ? `Bought in ${sel.from}` : sel.to === LIM ? LIM : `Really in ${sel.to}`;
+    const explain = sel.from && sel.to
+      ? (sel.to === LIM
+          ? `Bought in ${sel.from}, but we don't know which currency this part moves with.`
+          : sel.from === sel.to
+            ? `Bought in ${sel.from} and invested in ${sel.to}.`
+            : `Bought in ${sel.from}, but the companies inside really move with ${CURRENCY_NAMES[sel.to] ? 'the ' + CURRENCY_NAMES[sel.to] : sel.to}.`)
+      : sel.from ? `Everything you paid for in ${sel.from}.`
+      : sel.to === LIM ? 'Funds, or parts of funds, without a country split yet, so we can\'t tell which currency they move with.'
+      : `Everything that really moves with ${CURRENCY_NAMES[sel.to] ? 'the ' + CURRENCY_NAMES[sel.to] : sel.to}, whatever currency you bought it in.`;
+    const rowsHtml = rows.map(r => {
+      const part = !sel.to || r.shareOfHolding >= 99.95 ? '' : `${r.shareOfHolding}% of this holding`;
+      return `<button type="button" class="fx-row" data-ticker="${thEsc(r.ticker)}" ${r.quoteType === 'CASH' ? 'data-cash="1"' : ''}>
+        <div class="fx-row-name"><span class="ticker" style="font-size:0.74rem">${thEsc(displayTicker(r.ticker))}</span><span>${thEsc(r.name)}</span></div>
+        <div class="fx-row-val">${money(r.value)}</div>
+        <div class="fx-row-sub">${part}</div>
+        <div class="fx-row-sub r">${r.pctOfPortfolio}% of portfolio</div>
+        <div class="fx-bar"><i style="width:${r.pctOfSelection}%;background:${color}"></i></div>
+      </button>`;
+    }).join('');
+    document.getElementById('modal-content').innerHTML = `
+      <div class="modal-header">
+        <div class="modal-name">${thEsc(title)}</div>
+        <div style="font-size:0.82rem;color:#8b949e;margin-top:4px">${money(total)} · ${pctOfPortfolio}% of your portfolio</div>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:0.85rem;color:#c9d1d9;line-height:1.5;margin-bottom:14px">${thEsc(explain)}</div>
+        <div class="modal-section-title">${rows.length} holding${rows.length === 1 ? '' : 's'}</div>
+        <div class="fx-rows">${rowsHtml}</div>
+      </div>`;
+    document.getElementById('holding-modal-overlay').style.display = 'flex';
+    document.querySelectorAll('#modal-content .fx-row:not([data-cash])').forEach(el =>
+      el.addEventListener('click', () => showHoldingDetail(el.dataset.ticker)));
   }
+
+  document.getElementById('fx-flow').addEventListener('click', e => {
+    const el = e.target.closest('[data-from], [data-to]');
+    if (!el) return;
+    const sel = {};
+    if (el.dataset.from) sel.from = el.dataset.from;
+    if (el.dataset.to) sel.to = el.dataset.to;
+    showCurrencyDetail(sel);
+  });
+
+  function renderCurrencyExposure(holdings) {
+    const card = document.getElementById('fx-card');
+    const fx = Lookthrough.calcCurrencyExposure(holdings, lookthroughOpts());
+    if (!fx.total) { card.style.display = 'none'; fxLast = null; return; }
+    card.style.display = 'block';
+    fxLast = fx;
+    renderFxFlow(document.getElementById('fx-flow'), fx.trading, fx.underlying, fx.flows);
+    document.getElementById('fx-note').textContent = [
+      fx.coveragePct < 100 && `We know where ${fx.coveragePct}% of your money sits. "Limited data" is funds, or parts of funds, without a country split yet.`,
+      'Right side: where the companies are based, not where they earn.',
+    ].filter(Boolean).join(' ');
+    // Headline: the gap between what you bought in and what you're really exposed to
+    const name = CURRENCY_NAMES[baseCurrency] || baseCurrency;
+    const pctOf = (list, c) => (list.find(g => g.name === c) || {}).percentage || 0;
+    const bought = pctOf(fx.trading, baseCurrency), real = pctOf(fx.underlying, baseCurrency);
+    document.getElementById('fx-insight').innerHTML = Math.abs(bought - real) >= 5
+      ? `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(bought)}%</b> bought in ${CURRENCY_PLURALS[baseCurrency] || baseCurrency}, but only ` +
+        `<b style="color:${fxColor(baseCurrency, 0)}">${Math.round(real)}%</b> really moves with the ${name}.`
+      : '';
+  }
+
+
+  // Sector look-through and top holdings live in /lookthrough.js (shared with the tests)
+  const lookthroughOpts = () => ({
+    excluded: loadExcluded(),
+    valueOf: h => toBase(h.units * h.currentPrice, h.currency),
+  });
+  const calcLookthrough = holdings => Lookthrough.calcSectorExposure(holdings, lookthroughOpts());
+  const lookthroughToGroups = sector => Lookthrough.sectorGroups(sector);
 
   /* ── Charts ── */
   const charts = {};
@@ -1558,7 +1704,7 @@
         labels: groups.map(g => g.name),
         datasets: [{
           data: groups.map(g => g.percentage),
-          backgroundColor: groups.map((_, i) => getColor(i)),
+          backgroundColor: groups.map((g, i) => g.color || getColor(i)),
           borderWidth: 0,
           hoverOffset: 6,
         }],
@@ -1569,7 +1715,7 @@
   function renderLegend(id, groups) {
     document.getElementById(id).innerHTML = (groups || []).map((g, i) => `
       <div class="legend-item">
-        <div class="legend-dot" style="background:${getColor(i)}"></div>
+        <div class="legend-dot" style="background:${g.color || getColor(i)}"></div>
         <span class="legend-name">${g.name}</span>
         <span class="legend-pct">${g.percentage}%</span>
       </div>
@@ -1640,7 +1786,7 @@
           ${stat('Asset Class', assetClass)}
           ${region ? stat('Region / Country', region) : ''}
           ${h.country && h.quoteType === 'EQUITY' ? stat('Country', h.country) : ''}
-          ${stat('Units', h.units.toLocaleString())}
+          ${stat('Units', fmtUnits(h.units))}
           ${stat('Price', `${h.currency} ${h.currentPrice.toLocaleString()}`)}
           ${stat('Value', `${h.currency} ${value}`)}
         </div>
@@ -1656,41 +1802,7 @@
   }
 
   /* ── Top underlying holdings ── */
-  function calcTopHoldings(holdings) {
-    const excluded = loadExcluded();
-    const total    = holdings.reduce((s, h) => s + toBase(h.units * h.currentPrice, h.currency), 0);
-    if (!total) return [];
-
-    const agg = {};
-    for (const h of holdings) {
-      if (excluded.has(h.ticker) || !h.topHoldings?.length) continue;
-      const w = toBase(h.units * h.currentPrice, h.currency) / total;
-      for (const th of h.topHoldings) {
-        const key = th.symbol || th.name;
-        if (!agg[key]) agg[key] = { symbol: th.symbol, name: th.name, indirectPct: 0, directPct: 0, routes: [] };
-        agg[key].indirectPct += w * th.pct;
-        if (!agg[key].routes.includes(h.ticker)) agg[key].routes.push(h.ticker);
-      }
-    }
-
-    for (const h of holdings) {
-      if (excluded.has(h.ticker) || h.quoteType !== 'EQUITY') continue;
-      if (agg[h.ticker]) {
-        agg[h.ticker].directPct = toBase(h.units * h.currentPrice, h.currency) / total * 100;
-        if (!agg[h.ticker].routes.includes('Direct')) agg[h.ticker].routes.push('Direct');
-      }
-    }
-
-    return Object.values(agg)
-      .map(x => ({
-        ...x,
-        indirectPct: parseFloat(x.indirectPct.toFixed(2)),
-        directPct:   parseFloat(x.directPct.toFixed(2)),
-        totalPct:    parseFloat((x.indirectPct + x.directPct).toFixed(2)),
-      }))
-      .sort((a, b) => b.totalPct - a.totalPct)
-      .slice(0, 15);
-  }
+  const calcTopHoldings = holdings => Lookthrough.calcTopHoldings(holdings, lookthroughOpts());
 
   /* Heat map (default) and list view of the top 15 underlying holdings.
      Tile size = estimated % of portfolio; colour = number of routes (ETFs + direct). */
@@ -1830,7 +1942,8 @@
     const excluded  = loadExcluded();
     const total     = holdings.reduce((s, h) => s + toBase(h.units * h.currentPrice, h.currency), 0);
 
-    const direct = holdings.find(h => h.ticker === symbol && h.quoteType === 'EQUITY');
+    const key = Lookthrough.baseTicker(symbol);
+    const direct = holdings.find(h => h.quoteType === 'EQUITY' && Lookthrough.baseTicker(h.ticker) === key);
     const directPct = (direct && total)
       ? parseFloat((toBase(direct.units * direct.currentPrice, direct.currency) / total * 100).toFixed(2))
       : 0;
@@ -1838,7 +1951,7 @@
     const owners = [];
     for (const h of holdings) {
       if (!h.topHoldings?.length) continue;
-      const match = h.topHoldings.find(th => th.symbol === symbol || th.name === stockName);
+      const match = h.topHoldings.find(th => (th.symbol && Lookthrough.baseTicker(th.symbol) === key) || th.name === stockName);
       if (!match) continue;
       const etfWeight = total ? toBase(h.units * h.currentPrice, h.currency) / total : 0;
       owners.push({
@@ -2046,22 +2159,18 @@
     renderPriceStatus(holdings);
 
     const assetGroups  = calcBreakdown(holdings, 'assetClass');
-    const { sector }   = calcLookthrough(holdings);
+    const { sector, coveragePct, cashPct } = calcLookthrough(holdings);
     const sectorGroups = lookthroughToGroups(sector);
+    document.getElementById('true-sector-note').textContent = !sectorGroups.length ? '' : [
+      'Share of your invested money (excluding cash).',
+      coveragePct < 100 && `We have sector data for ${coveragePct}% of it; the rest is "Limited data".`,
+      cashPct > 0 && `Cash (${cashPct}% of your portfolio) is shown under Asset Class.`,
+    ].filter(Boolean).join(' ');
 
     renderChart('assetChart',      assetGroups);  renderLegend('asset-legend',       assetGroups);
     renderChart('trueSectorChart', sectorGroups); renderLegend('true-sector-legend', sectorGroups);
 
-    const currencyGroups  = calcCurrencyBreakdown(holdings);
-    const currencyCard    = document.getElementById('currency-chart-card');
-    if (currencyGroups.length > 1) {
-      currencyCard.style.display = 'block';
-      renderChart('currencyChart', currencyGroups);
-      renderLegend('currency-legend', currencyGroups);
-    } else {
-      currencyCard.style.display = 'none';
-      if (charts['currencyChart']) { charts['currencyChart'].destroy(); delete charts['currencyChart']; }
-    }
+    renderCurrencyExposure(holdings);
 
     renderTopHoldings(calcTopHoldings(holdings));
 
@@ -2277,7 +2386,16 @@
   const upReviewError = document.getElementById('up-review-error');
   const upConfirmBtn  = document.getElementById('up-confirm-btn');
   const upReviewAcct  = document.getElementById('up-review-account');
+  const upFileList    = document.getElementById('up-file-list');
   let upResult = null;
+  let upFiles  = []; // chosen files, in the order they are sent
+
+  const UP_MAX_BYTES  = 3 * 1024 * 1024;
+  const UP_MAX_IMAGES = 5;
+  const UP_MAX_EDGE   = 1568; // the AI reads images at about this size, so larger only costs upload time
+  const isPdfFile   = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  const isImageFile = f => /^image\/(png|jpe?g|webp)$/.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name);
+  const fmtSize = b => b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`;
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Names come from an uploaded document: strip markup characters before saving them
@@ -2302,6 +2420,8 @@
     upCode.value = localStorage.getItem('xray-upload-code') || '';
     upAccount.value = '';
     upFile.value = '';
+    upFiles = [];
+    renderFileList();
     document.getElementById('up-account-list').innerHTML =
       existingAccounts().map(a => `<option value="${esc(a)}"></option>`).join('');
     upError(upFormError); upError(upReviewError);
@@ -2311,13 +2431,88 @@
   }
   function closeUpload() { uploadOverlay.style.display = 'none'; upResult = null; }
 
-  function upValidateForm() { upReadBtn.disabled = !(upCode.value.trim() && upFile.files.length); }
+  // Returns an error message, or '' when the chosen files can be sent
+  function filesProblem(files) {
+    if (!files.length) return '';
+    const pdfs = files.filter(isPdfFile);
+    if (files.some(f => !isPdfFile(f) && !isImageFile(f))) return 'Use a PDF, or PNG, JPEG or WebP screenshots. (iPhone HEIC photos: take a screenshot instead.)';
+    if (pdfs.length && files.length > 1) return 'Upload one PDF on its own, or screenshots only. Not both.';
+    if (pdfs.length && pdfs[0].size > UP_MAX_BYTES) return 'That PDF is larger than 3MB.';
+    if (files.length > UP_MAX_IMAGES) return `You can upload up to ${UP_MAX_IMAGES} screenshots at a time.`;
+    return '';
+  }
+
+  function upValidateForm() {
+    upReadBtn.disabled = !(upCode.value.trim() && upFiles.length && !filesProblem(upFiles));
+  }
+
+  function renderFileList() {
+    const many = upFiles.length > 1;
+    upFileList.innerHTML = upFiles.map((f, i) => `<li>
+      <span class="up-fname">${many ? `${i + 1}. ` : ''}${esc(f.name)}</span>
+      <span class="up-fsize">${fmtSize(f.size)}</span>
+      ${many ? `<button type="button" data-move="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
+      <button type="button" data-move="${i}" data-dir="1" ${i === upFiles.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>` : ''}
+      <button type="button" data-remove="${i}" aria-label="Remove">×</button>
+    </li>`).join('');
+    upError(upFormError, filesProblem(upFiles));
+    upValidateForm();
+  }
+
+  upFileList.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.remove !== undefined) upFiles.splice(+btn.dataset.remove, 1);
+    if (btn.dataset.move !== undefined) {
+      const i = +btn.dataset.move, j = i + +btn.dataset.dir;
+      [upFiles[i], upFiles[j]] = [upFiles[j], upFiles[i]];
+    }
+    renderFileList();
+  });
+
   upCode.addEventListener('input', upValidateForm);
   upFile.addEventListener('change', () => {
-    const f = upFile.files[0];
-    upError(upFormError, f && f.size > 3 * 1024 * 1024 ? 'That PDF is larger than 3MB.' : '');
-    upValidateForm();
+    const picked = [...upFile.files];
+    // A PDF replaces the list; screenshots add to it, so they can be picked in several goes
+    upFiles = picked.some(isPdfFile) || upFiles.some(isPdfFile) ? picked : [...upFiles, ...picked];
+    upFile.value = '';
+    renderFileList();
   });
+
+  const readAsBase64 = blob => new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result).split(',')[1]);
+    fr.onerror = () => reject(new Error('Could not read the file.'));
+    fr.readAsDataURL(blob);
+  });
+
+  // Shrinks a screenshot and re-saves it as JPEG. Re-drawing on a canvas also
+  // drops EXIF data such as GPS location and phone details.
+  async function shrinkImage(file) {
+    let bmp;
+    try { bmp = await createImageBitmap(file); }
+    catch { throw new Error(`Could not open "${file.name}". Use a PNG or JPEG screenshot.`); }
+    const scale = Math.min(1, UP_MAX_EDGE / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close?.();
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.88));
+    if (!blob) throw new Error(`Could not prepare "${file.name}".`);
+    return blob;
+  }
+
+  // Builds the JSON body: { files: [{ data: base64 }] }
+  async function buildUploadFiles(files) {
+    const blobs = files.some(isPdfFile) ? files : await Promise.all(files.map(shrinkImage));
+    const total = blobs.reduce((s, b) => s + b.size, 0);
+    if (total > UP_MAX_BYTES) throw new Error('The files add up to more than 3MB, even after shrinking. Use fewer screenshots.');
+    return Promise.all(blobs.map(async b => ({ data: await readAsBase64(b) })));
+  }
 
   document.getElementById('open-upload-btn').addEventListener('click', openUpload);
   document.getElementById('upload-close').addEventListener('click', closeUpload);
@@ -2325,16 +2520,21 @@
   document.getElementById('up-back-btn').addEventListener('click', () => upShow('up-step-form'));
 
   upReadBtn.addEventListener('click', async () => {
-    const file = upFile.files[0];
-    if (!file) return;
-    if (file.size > 3 * 1024 * 1024) return upError(upFormError, 'That PDF is larger than 3MB.');
+    if (!upFiles.length) return;
+    const problem = filesProblem(upFiles);
+    if (problem) return upError(upFormError, problem);
     upError(upFormError);
+    const images = !upFiles.some(isPdfFile);
+    document.getElementById('up-step-busy').textContent = images
+      ? `Reading ${upFiles.length === 1 ? 'your screenshot' : `${upFiles.length} screenshots`}… this takes about 20–40 seconds.`
+      : 'Reading your statement… this takes about 10–40 seconds (scans take longer).';
     upShow('up-step-busy');
     try {
+      const files = await buildUploadFiles(upFiles);
       const res = await fetch('/api/extract', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/pdf', 'X-Access-Code': upCode.value.trim() },
-        body: file,
+        headers: { 'Content-Type': 'application/json', 'X-Access-Code': upCode.value.trim() },
+        body: JSON.stringify({ files }),
       });
       const body = await res.json().catch(() => ({}));
       if (res.status === 401) localStorage.removeItem('xray-upload-code');
@@ -2355,14 +2555,40 @@
 
   function rowTicker(r) { return (r.chosenTicker ?? r.match?.symbol ?? '').trim(); }
 
+  const roundUnits = v => Math.round(v * 1e6) / 1e6;
+
+  // Shows where units came from when the statement did not print them
+  function unitsNote(r) {
+    if (r.unitsSource === 'statement_price') return '<div class="up-units-src">from price shown</div>';
+    if (r.unitsSource === 'live_price') return `<div class="up-units-src live">from today's price</div>`;
+    return '';
+  }
+
+  // When units weren't printed, picking a ticker works them out from that ticker's price
+  function unitsFromCandidate(r) {
+    if (!(r.unitsSource == null || r.unitsSource === 'live_price') || !(r.marketValue > 0)) return;
+    const c = (r.candidates || []).find(c => c.symbol === r.chosenTicker);
+    if (c && c.price > 0 && c.currency === r.currency) {
+      r.units = roundUnits(r.marketValue / c.price);
+      r.unitsSource = 'live_price';
+    } else if (r.unitsSource === 'live_price') {
+      r.units = null; // the old price no longer applies
+      r.unitsSource = null;
+    }
+  }
+
   function renderUploadReview() {
-    const { statement: st = {}, rows = [], warnings = [] } = upResult;
+    const { statement: st = {}, rows = [], warnings = [], inputKind, pageCount } = upResult;
     const ccy = st.currency || '';
+    const readFrom = inputKind === 'images'
+      ? `read from ${pageCount === 1 ? 'a screenshot' : `${pageCount} screenshots`}: check every row`
+      : inputKind === 'scan' ? 'read from a scan: check every row' : null;
     document.getElementById('up-summary').innerHTML = [
       st.platform && `<strong>${esc(st.platform)}</strong>`,
       st.date && `as at ${esc(st.date)}`,
       typeof st.totalValue === 'number' && `total ${esc(ccy)} ${fmtNum(st.totalValue)}`,
       `${rows.length} row${rows.length === 1 ? '' : 's'} found`,
+      readFrom && `<span style="color:#e3b341">${readFrom}</span>`,
     ].filter(Boolean).join(' · ');
 
     const wl = document.getElementById('up-warnings');
@@ -2391,19 +2617,23 @@
       } else {
         tickerCell = `<input type="text" data-i="${i}" data-f="ticker" value="${esc(cur)}" placeholder="Ticker" ${blocked ? 'disabled' : ''} />`;
       }
-      const live = r.match && typeof r.match.price === 'number' && r.units ? r.units * r.match.price : null;
+      // Value today uses the ticker picked in the list, falling back to the server's match
+      const priced = opts.find(c => c.symbol === cur) || r.match;
+      const live = priced && typeof priced.price === 'number' && r.units ? r.units * priced.price : null;
+      // Once units are filled in, the "units are not shown" hint no longer applies
+      const rowWarnings = r.units > 0 ? r.warnings.filter(w => !w.startsWith('Units are not shown')) : r.warnings;
       const status = r.status === 'needs_pick' && rowTicker(r) ? 'warn' : r.status;
       const label = { ok: 'OK', warn: 'Check', needs_pick: 'Pick ticker', error: 'Error' }[status];
       return `<tr>
         <td><input type="checkbox" data-i="${i}" data-f="include" ${r.include ? 'checked' : ''} ${blocked ? 'disabled' : ''} /></td>
         <td>${esc(r.name)}
           ${r.errors.map(e => `<div class="up-row-err">${esc(e)}</div>`).join('')}
-          ${r.warnings.map(w => `<div class="up-row-warn">${esc(w)}</div>`).join('')}
+          ${rowWarnings.map(w => `<div class="up-row-warn">${esc(w)}</div>`).join('')}
         </td>
         <td style="min-width:110px">${tickerCell}</td>
-        <td style="min-width:90px"><input type="number" step="any" min="0" data-i="${i}" data-f="units" value="${r.units ?? ''}" ${blocked ? 'disabled' : ''} /></td>
+        <td style="min-width:90px"><input type="number" step="any" min="0" data-i="${i}" data-f="units" value="${r.units ?? ''}" placeholder="${r.units == null && !isCash ? 'Units?' : ''}" ${blocked ? 'disabled' : ''} />${unitsNote(r)}</td>
         <td class="num hide-sm">${esc(r.currency)} ${fmtNum(r.marketValue)}</td>
-        <td class="num hide-sm">${live === null ? '–' : `${esc(r.match.currency)} ${fmtNum(live)}`}</td>
+        <td class="num hide-sm">${live === null ? '–' : `${esc(priced.currency)} ${fmtNum(live)}`}</td>
         <td class="hide-sm"><span class="up-badge ${status}">${label}</span></td>
       </tr>`;
     }).join('');
@@ -2413,7 +2643,13 @@
       const ev = el.tagName === 'INPUT' && el.type !== 'checkbox' ? 'input' : 'change';
       el.addEventListener(ev, () => {
         if (el.dataset.f === 'include') r.include = el.checked;
-        if (el.dataset.f === 'units') r.units = parseFloat(el.value);
+        if (el.dataset.f === 'units') {
+          r.units = parseFloat(el.value);
+          if (r.unitsSource !== 'typed') {
+            r.unitsSource = 'typed';
+            el.parentElement.querySelector('.up-units-src')?.remove();
+          }
+        }
         if (el.dataset.f === 'ticker') {
           if (el.value === '__other') {
             r.typing = true; r.chosenTicker = '';
@@ -2423,6 +2659,7 @@
           }
           r.chosenTicker = el.value.trim().toUpperCase();
           if (r.chosenTicker) r.include = true;
+          unitsFromCandidate(r);
           if (el.tagName === 'SELECT') renderUploadReview();
         }
         renderUploadPreview();
@@ -2430,7 +2667,7 @@
     });
 
     const cost = typeof upResult.estCostUsd === 'number' ? ` · est. cost $${upResult.estCostUsd.toFixed(4)}` : '';
-    document.getElementById('up-foot').textContent = `Read by ${upResult.model || 'AI'} from ${upResult.pageCount || '?'} page(s)${cost}. Nothing was stored.`;
+    document.getElementById('up-foot').textContent = `Read by ${upResult.model || 'AI'} from ${upResult.pageCount || '?'} ${upResult.inputKind === 'images' ? 'screenshot(s)' : 'page(s)'}${cost}. Nothing was stored.`;
     renderUploadPreview();
   }
 
@@ -2605,7 +2842,7 @@
   document.getElementById('add-holding-btn').addEventListener('click', closeMobileSidebar);
 
   /* ── Init ── */
-  const DEMO_VERSION = '3'; // increment whenever DEMO_HOLDINGS changes
+  const DEMO_VERSION = '4'; // increment whenever DEMO_HOLDINGS changes
 
   (async () => {
     const stored      = JSON.parse(localStorage.getItem('xray-holdings') || '[]');
@@ -2618,6 +2855,11 @@
       localStorage.setItem('xray-is-demo', 'true');
       localStorage.setItem('xray-demo-version', DEMO_VERSION);
       localStorage.setItem('xray-last-updated', new Date().toISOString());
+      // The demo is a South African investor: show it in rand unless the visitor already chose a currency
+      if (!localStorage.getItem('xray-base-currency')) {
+        baseCurrency = 'ZAR';
+        localStorage.setItem('xray-base-currency', 'ZAR');
+      }
     }
     await refreshFxRates();
     renderDashboard();             // instant, with saved prices
