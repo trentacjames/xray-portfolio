@@ -87,6 +87,12 @@ function buildContent(input) {
   return input.blocks;
 }
 
+// Some models refuse a forced tool call ("tool_choice: type tool and any are not
+// supported for this model"). For those, let the model choose: the system prompt
+// already says to always call record_statement. Remembered per model.
+const NO_FORCED_TOOL = new Set();
+const forcedToolRefused = err => err?.status === 400 && /tool_choice/i.test(String(err.message || ''));
+
 async function extractHoldings(input, { client, model = pickModel(input) } = {}) {
   if (!client) {
     const Anthropic = require('@anthropic-ai/sdk').default;
@@ -94,17 +100,30 @@ async function extractHoldings(input, { client, model = pickModel(input) } = {})
     const apiKey = process.env.ANTHROPIC_API_KEY || process.env.anthropic_api_key;
     client = new Anthropic({ apiKey });
   }
-  const res = await client.messages.create({
+  const request = toolChoice => client.messages.create({
     model,
     max_tokens: 4096,
     system: SYSTEM,
     tools: [TOOL],
-    tool_choice: { type: 'tool', name: TOOL.name },
+    tool_choice: toolChoice,
     messages: [{
       role: 'user',
       content: buildContent(input),
     }],
   });
+
+  let res;
+  if (NO_FORCED_TOOL.has(model)) {
+    res = await request({ type: 'auto' });
+  } else {
+    try {
+      res = await request({ type: 'tool', name: TOOL.name });
+    } catch (err) {
+      if (!forcedToolRefused(err)) throw err;
+      NO_FORCED_TOOL.add(model);
+      res = await request({ type: 'auto' });
+    }
+  }
 
   const call = (res.content || []).find(b => b.type === 'tool_use' && b.name === TOOL.name);
   if (!call) throw new Error('The model did not return any holdings.');
@@ -119,4 +138,4 @@ async function extractHoldings(input, { client, model = pickModel(input) } = {})
   };
 }
 
-module.exports = { extractHoldings, estimateCost, pickModel, buildContent, TOOL, SYSTEM, DEFAULT_MODEL, DEFAULT_IMAGE_MODEL, PRICING };
+module.exports = { _resetToolChoiceCache: () => NO_FORCED_TOOL.clear(), extractHoldings, estimateCost, pickModel, buildContent, TOOL, SYSTEM, DEFAULT_MODEL, DEFAULT_IMAGE_MODEL, PRICING };
