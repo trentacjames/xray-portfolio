@@ -28,9 +28,9 @@ No sign-up. Your portfolio is saved in your browser.
 ## How it's built
 
 - **Front end** (`public/index.html`): HTML, CSS, JavaScript and Chart.js. Stores your portfolio in the browser and draws the charts. The look-through maths lives in `public/lookthrough.js`, which the tests also load:
-  - **Sector exposure** uses each fund's published sector split, weighted by its share of your invested money (cash excluded). Holdings with no sector data show as **Unknown**, so the other sectors are not inflated.
+  - **Sector exposure** uses each fund's published sector split, weighted by its share of your invested money (cash excluded). Holdings with no sector data show as **Limited data**, so the other sectors are not inflated.
   - **Top underlying holdings** add up each fund's top holdings plus every share you own directly. `NPN.JO` held directly and `NPN` inside a fund count as the same company.
-  - **Currency exposure** is a small tile next to the pie charts: a flow diagram from the currency you bought in to the currency your money really moves with. *Bought in* is the currency you paid in. *Really exposed to* splits each holding by where its companies are based: cash by its own currency, shares by company country, funds by their country split (e.g. STXNDQ is bought in rand but is about 97% US). Funds without country data show as **Unknown**.
+  - **Currency exposure** is a small tile next to the pie charts: a flow diagram from the currency you bought in to the currency your money really moves with. *Bought in* is the currency you paid in. *Really exposed to* splits each holding by where its companies are based: cash by its own currency, shares by company country, funds by their country split (e.g. STXNDQ is bought in rand but is about 97% US). Funds, or parts of funds, without country data show as **Limited data**.
 - **Server** (`src/`): Node.js and Express. Fetches market data from Yahoo Finance and handles statement uploads. Stores nothing.
 
 ```mermaid

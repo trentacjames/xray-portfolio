@@ -37,14 +37,14 @@ test('top holdings respect exclusions and the limit', () => {
   assert.deepEqual(calcTopHoldings([], opts()), []);
 });
 
-test('holdings with no sector data become "Unknown" instead of inflating the rest', () => {
+test('holdings with no sector data become "Limited data" instead of inflating the rest', () => {
   const stxndq = { ticker: 'STXNDQ.JO', quoteType: 'ETF', units: 50, currentPrice: 100, currency: 'ZAR', sectorWeightings: { Technology: 54, Communications: 46 } };
   const stx40 = { ticker: 'STX40.JO', quoteType: 'ETF', units: 50, currentPrice: 100, currency: 'ZAR' }; // no data
   const r = calcSectorExposure([stxndq, stx40], opts());
   assert.equal(r.sector.Technology, 27);          // not 54
-  assert.equal(r.sector.Unknown, 50);
+  assert.equal(r.sector['Limited data'], 50);
   assert.equal(r.coveragePct, 50);
-  assert.deepEqual(Object.keys(r.sector).at(-1), 'Unknown');
+  assert.deepEqual(Object.keys(r.sector).at(-1), 'Limited data');
 });
 
 test('cash is left out of sectors but reported; split is scaled per holding', () => {
@@ -56,7 +56,7 @@ test('cash is left out of sectors but reported; split is scaled per holding', ()
   assert.equal(r.coveragePct, 100);
   assert.equal(r.sector.Technology, 37.5);        // 1,500 of 4,000 invested
   assert.equal(r.sector.Energy, 62.5);
-  assert.equal(r.sector.Unknown, undefined);
+  assert.equal(r.sector['Limited data'], undefined);
 });
 
 test('all-cash or empty portfolios give no sectors', () => {
@@ -65,9 +65,9 @@ test('all-cash or empty portfolios give no sectors', () => {
   assert.deepEqual(calcSectorExposure([], opts()).sector, {});
 });
 
-test('chart groups fold small sectors into Other and keep Unknown separate and grey', () => {
-  const g = sectorGroups({ Technology: 60, Energy: 1, Utilities: 1.5, Unknown: 1 });
-  assert.deepEqual(g.map(x => x.name), ['Technology', 'Other', 'Unknown']);
+test('chart groups fold small sectors into Other and keep Limited data separate and grey', () => {
+  const g = sectorGroups({ Technology: 60, Energy: 1, Utilities: 1.5, 'Limited data': 1 });
+  assert.deepEqual(g.map(x => x.name), ['Technology', 'Other', 'Limited data']);
   assert.equal(g[1].percentage, 2.5);
   assert.ok(g[2].color);
 });
@@ -86,23 +86,23 @@ test('a rand ETF holding US companies is ZAR when bought, mostly USD underneath'
   const cash = { ticker: 'CASH-ZAR', quoteType: 'CASH', units: 10000, currentPrice: 1, currency: 'ZAR' };
   const r = calcCurrencyExposure([stxndq, cash], opts());
   assert.deepEqual(r.trading.map(g => [g.name, g.percentage]), [['ZAR', 100]]);
-  assert.deepEqual(r.underlying.map(g => g.name), ['ZAR', 'USD', 'Other']);
+  assert.deepEqual(r.underlying.map(g => g.name), ['ZAR', 'USD', 'Limited data']); // the fund's leftover 'Other' slice
   assert.equal(r.underlying.find(g => g.name === 'USD').percentage, 48.7);
-  assert.equal(r.coveragePct, 100);
+  assert.equal(r.coveragePct, 98.7);
   // Every rand flows somewhere: flows add up to the whole portfolio
   assert.equal(Math.round(r.flows.reduce((s, f) => s + f.value, 0)), Math.round(r.total));
   assert.ok(r.flows.some(f => f.from === 'ZAR' && f.to === 'USD'));
 });
 
-test('shares use their country, funds without data are Unknown and listed last', () => {
+test('shares use their country, funds without data are Limited data and listed last', () => {
   const tsm = { ticker: 'TSM', quoteType: 'EQUITY', units: 1, currentPrice: 100, currency: 'USD', country: 'Taiwan' };
   const nodata = { ticker: 'XYZ', quoteType: 'ETF', units: 1, currentPrice: 100, currency: 'USD' };
   const vt = { ticker: 'VT', quoteType: 'ETF', units: 2, currentPrice: 100, currency: 'USD',
     countryWeightings: { 'United States': 62.21, Japan: 5.81, Taiwan: 3.15, Other: 28.83 } };
   const r = calcCurrencyExposure([tsm, nodata, vt], opts());
-  assert.equal(r.underlying.at(-1).name, 'Unknown');
-  assert.equal(r.underlying.at(-2).name, 'Other');
-  assert.equal(r.coveragePct, 75);
+  assert.equal(r.underlying.at(-1).name, 'Limited data');
+  assert.ok(!r.underlying.some(g => g.name === 'Other' || g.name === 'Unknown'));
+  assert.equal(r.coveragePct, 60.6);  // no-data fund (25%) + VT's 28.83% 'Other' slice (14.4%)
   assert.equal(r.underlying.find(g => g.name === 'TWD').percentage, 26.6); // 100 + 3.15% of 200, of 400
 });
 
@@ -117,7 +117,9 @@ test('country names map to currencies, with common aliases', () => {
   assert.equal(currencyOfCountry('USA'), 'USD');
   assert.equal(currencyOfCountry('Republic of Korea'), 'KRW');
   assert.equal(currencyOfCountry('Netherlands'), 'EUR');
-  assert.equal(currencyOfCountry('Narnia'), 'Other');
-  assert.equal(currencyOfCountry(''), null);
+  assert.equal(currencyOfCountry('Narnia'), 'Limited data');
+  assert.equal(currencyOfCountry('Other'), 'Limited data');
+  assert.equal(currencyOfCountry('Peru'), 'PEN');
+  assert.equal(currencyOfCountry(''), 'Limited data');
 });
 

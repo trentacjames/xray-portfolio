@@ -10,8 +10,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Lookthrough = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const UNKNOWN = 'Unknown';
-  const UNKNOWN_COLOR = '#484f58';
+  // Holdings, or parts of funds, we can't place: no sector data, no country data,
+  // or a country we can't map to a currency
+  const LIMITED = 'Limited data';
+  const LIMITED_COLOR = '#484f58';
 
   // "NPN.JO" and "NPN" are the same company: ETF holdings lists often drop the exchange suffix
   const baseTicker = t => String(t || '').trim().toUpperCase().replace(/\.[A-Z]{1,4}$/, '');
@@ -24,7 +26,7 @@
   }
 
   /* Sector exposure as % of invested assets (everything except cash).
-     Holdings with no sector data go into an "Unknown" slice instead of being
+     Holdings with no sector data go into a "Limited data" slice instead of being
      dropped, so the other sectors are not inflated.
      Returns { sector: { name: pct }, coveragePct, cashPct } */
   function calcSectorExposure(holdings, opts) {
@@ -47,11 +49,11 @@
         if (pct > 0) sector[name] = (sector[name] || 0) + value * pct / sum;
       }
     }
-    if (unknown > 0) sector[UNKNOWN] = unknown;
+    if (unknown > 0) sector[LIMITED] = unknown;
 
     const pct = Object.entries(sector)
       .map(([k, v]) => [k, round(v / invested * 100, 1)])
-      .sort((a, b) => (a[0] === UNKNOWN) - (b[0] === UNKNOWN) || b[1] - a[1]);
+      .sort((a, b) => (a[0] === LIMITED) - (b[0] === LIMITED) || b[1] - a[1]);
     return {
       sector: Object.fromEntries(pct),
       coveragePct: round((invested - unknown) / invested * 100, 1),
@@ -59,18 +61,18 @@
     };
   }
 
-  /* Chart groups: small sectors fold into "Other"; "Unknown" is always its own
+  /* Chart groups: small sectors fold into "Other"; "Limited data" is always its own
      grey slice, last. */
   function sectorGroups(sector, threshold = 2) {
     let other = 0;
     const groups = [];
     for (const [name, pct] of Object.entries(sector)) {
-      if (name === UNKNOWN) continue;
+      if (name === LIMITED) continue;
       if (pct >= threshold) groups.push({ name, percentage: pct });
       else other += pct;
     }
     if (other > 0) groups.push({ name: 'Other', percentage: round(other, 1) });
-    if (sector[UNKNOWN] > 0) groups.push({ name: UNKNOWN, percentage: sector[UNKNOWN], color: UNKNOWN_COLOR });
+    if (sector[LIMITED] > 0) groups.push({ name: LIMITED, percentage: sector[LIMITED], color: LIMITED_COLOR });
     return groups;
   }
 
@@ -132,6 +134,9 @@
     'Singapore': 'SGD', 'Sweden': 'SEK', 'Denmark': 'DKK', 'Norway': 'NOK', 'Israel': 'ILS',
     'Indonesia': 'IDR', 'Malaysia': 'MYR', 'Thailand': 'THB', 'Poland': 'PLN', 'New Zealand': 'NZD',
     'United Arab Emirates': 'AED', 'Turkey': 'TRY', 'Chile': 'CLP', 'Philippines': 'PHP',
+    'Peru': 'PEN', 'Colombia': 'COP', 'Argentina': 'ARS', 'Czech Republic': 'CZK', 'Hungary': 'HUF',
+    'Egypt': 'EGP', 'Qatar': 'QAR', 'Kuwait': 'KWD', 'Vietnam': 'VND', 'Pakistan': 'PKR', 'Nigeria': 'NGN',
+    'Kenya': 'KES', 'Morocco': 'MAD', 'Bangladesh': 'BDT', 'Iceland': 'ISK', 'Romania': 'RON', 'Bulgaria': 'BGN',
     ...Object.fromEntries(EURO.map(c => [c, 'EUR'])),
   };
   const COUNTRY_ALIASES = {
@@ -139,28 +144,31 @@
     'uk': 'United Kingdom', 'britain': 'United Kingdom', 'great britain': 'United Kingdom',
     'korea': 'South Korea', 'republic of korea': 'South Korea', 'korea (the republic of)': 'South Korea',
     'taiwan (province of china)': 'Taiwan', 'uae': 'United Arab Emirates', 'sa': 'South Africa',
+    'czechia': 'Czech Republic', 'türkiye': 'Turkey', 'turkiye': 'Turkey', 'viet nam': 'Vietnam',
   };
-  const OTHER = 'Other';
+  // A fund's leftover "Other" / "Rest of world" slice has no country, so its currency is unknown
+  const NO_COUNTRY = new Set(['other', 'others', 'rest of world', 'other countries', 'unknown', 'cash', 'n/a']);
 
+  // Country -> currency, or LIMITED when we can't tell
   function currencyOfCountry(country) {
     const raw = String(country || '').trim();
-    if (!raw) return null;
+    if (!raw || NO_COUNTRY.has(raw.toLowerCase())) return LIMITED;
     const name = COUNTRY_ALIASES[raw.toLowerCase()] || raw;
-    return COUNTRY_CURRENCY[name] || OTHER;
+    return COUNTRY_CURRENCY[name] || LIMITED;
   }
 
   /* Where a holding's value sits by currency, as [currency, share 0..1] pairs.
      Cash: its own currency. Shares: the company's country. Funds: their
-     country split. No data: Unknown. A fund can also give currencyWeightings
+     country split. No data: Limited data. A fund can also give currencyWeightings
      directly (e.g. a currency-hedged fund). */
   function underlyingSplit(h) {
-    if (h.quoteType === 'CASH') return [[h.currency || UNKNOWN, 1]];
+    if (h.quoteType === 'CASH') return [[h.currency || LIMITED, 1]];
     const direct = h.currencyWeightings;
     const countries = h.countryWeightings;
     const weights = direct
       ? Object.entries(direct)
       : countries
-        ? Object.entries(countries).map(([c, pct]) => [currencyOfCountry(c) || OTHER, pct])
+        ? Object.entries(countries).map(([c, pct]) => [currencyOfCountry(c), pct])
         : null;
     if (weights) {
       const sum = weights.reduce((s, [, v]) => s + (v > 0 ? v : 0), 0);
@@ -171,14 +179,14 @@
       }
     }
     if (h.quoteType === 'EQUITY' && h.country) return [[currencyOfCountry(h.country), 1]];
-    return [[UNKNOWN, 1]];
+    return [[LIMITED, 1]];
   }
 
   /* Both views of currency exposure, plus the flows between them.
      trading:    the currency each holding is bought in
      underlying: the currencies the money really moves with
      flows:      [{ from: trading currency, to: underlying currency, value, pct }]
-     coveragePct: share of the portfolio with underlying data (not Unknown) */
+     coveragePct: share of the portfolio with underlying data (not Limited data) */
   function calcCurrencyExposure(holdings, opts) {
     const rows = included(holdings, opts);
     const total = rows.reduce((s, h) => s + opts.valueOf(h), 0);
@@ -189,7 +197,7 @@
     for (const h of rows) {
       const value = opts.valueOf(h);
       if (!(value > 0)) continue;
-      const from = h.currency || UNKNOWN;
+      const from = h.currency || LIMITED;
       trading[from] = (trading[from] || 0) + value;
       for (const [to, share] of underlyingSplit(h)) {
         underlying[to] = (underlying[to] || 0) + value * share;
@@ -198,8 +206,8 @@
       }
     }
 
-    // Biggest first; Other and Unknown always last
-    const rank = n => (n === UNKNOWN ? 2 : n === OTHER ? 1 : 0);
+    // Biggest first; Limited data always last
+    const rank = n => (n === LIMITED ? 1 : 0);
     const toGroups = obj => Object.entries(obj)
       .map(([name, value]) => ({ name, value, percentage: round(value / total * 100, 1) }))
       .sort((a, b) => rank(a.name) - rank(b.name) || b.value - a.value);
@@ -210,11 +218,11 @@
         const [from, to] = k.split('>');
         return { from, to, value, pct: round(value / total * 100, 1) };
       }),
-      coveragePct: round((total - (underlying[UNKNOWN] || 0)) / total * 100, 1),
+      coveragePct: round((total - (underlying[LIMITED] || 0)) / total * 100, 1),
       total,
     };
   }
 
 
-  return { calcCurrencyExposure, currencyOfCountry, underlyingSplit, calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, UNKNOWN, UNKNOWN_COLOR };
+  return { calcCurrencyExposure, currencyOfCountry, underlyingSplit, calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, LIMITED, LIMITED_COLOR, UNKNOWN: LIMITED, UNKNOWN_COLOR: LIMITED_COLOR };
 });

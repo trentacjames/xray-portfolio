@@ -800,7 +800,7 @@
     <div id="limited-data-notice" style="display:none">
       <div id="limited-data-section" style="display:none">
         <span style="color:#484f58">&#9888;</span>
-        No sector data yet &mdash; shown as &ldquo;Unknown&rdquo; in sector exposure:
+        Limited data &mdash; no sector split yet for:
         <span id="limited-data-tickers" style="color:#c9d1d9; font-family:'SF Mono','Fira Code',monospace;"></span>
       </div>
       <div id="user-excluded-section" style="display:none">
@@ -1523,38 +1523,24 @@
   /* ── Currency exposure: flow from bought-in currency to underlying currency ── */
   const FX_COLORS = { ZAR: '#3fb950', USD: '#1f6feb', EUR: '#a371f7', GBP: '#ffa657', JPY: '#ff7b72',
     TWD: '#56b6c2', KRW: '#e5c07b', CNY: '#f78166', INR: '#d29922', CAD: '#e06c75', CHF: '#c678dd',
-    AUD: '#21b2a6', HKD: '#d19a66', Other: '#6e7681', Unknown: Lookthrough.UNKNOWN_COLOR };
+    AUD: '#21b2a6', HKD: '#d19a66', [Lookthrough.LIMITED]: Lookthrough.LIMITED_COLOR };
   const fxColor = (c, i) => FX_COLORS[c] || COLORS[(i + 7) % COLORS.length];
   const CURRENCY_NAMES = { ZAR: 'rand', USD: 'US dollar', EUR: 'euro', GBP: 'pound', JPY: 'yen', AUD: 'Australian dollar', CAD: 'Canadian dollar', CHF: 'Swiss franc' };
   // For "bought in ...": rand, US dollars, pounds, euros
   const CURRENCY_PLURALS = { ZAR: 'rand', USD: 'US dollars', EUR: 'euros', GBP: 'pounds', JPY: 'yen', AUD: 'Australian dollars', CAD: 'Canadian dollars', CHF: 'Swiss francs' };
   let fxLast = null;
 
-  // Underlying currencies under 2% fold into Other so the labels stay readable
-  function fxFold(groups, flows, minPct = 5) {
-    const keep = new Set(groups.filter(g => g.percentage >= minPct || g.name === 'Unknown').map(g => g.name));
-    const map = n => (keep.has(n) ? n : 'Other');
-    const merge = (list, keyFn) => {
-      const out = {};
-      for (const x of list) { const k = keyFn(x); out[k] = out[k] ? { ...out[k], value: out[k].value + x.value } : { ...x, value: x.value }; }
-      return Object.values(out);
-    };
-    const total = groups.reduce((s, g) => s + g.value, 0);
-    const rank = n => (n === 'Unknown' ? 2 : n === 'Other' ? 1 : 0);
-    const g2 = merge(groups.map(g => ({ ...g, name: map(g.name) })), g => g.name)
-      .map(g => ({ ...g, percentage: parseFloat((g.value / total * 100).toFixed(1)) }))
-      .sort((a, b) => rank(a.name) - rank(b.name) || b.value - a.value);
-    const f2 = merge(flows.map(f => ({ ...f, to: map(f.to) })), f => `${f.from}>${f.to}`);
-    return { groups: g2, flows: f2 };
-  }
+
 
   function renderFxFlow(svg, trading, underlying, flows) {
-    const W = 320, H = 190, top = 22, gap = 5, barW = 11, xL = 64, xR = W - 64 - barW;
+    const W = 320, H = 190, top = 22, gap = 5, barW = 11, xL = 50, xR = W - 84 - barW; // right side fits "Limited data"
     const total = trading.reduce((s, g) => s + g.value, 0);
     const layout = (groups) => {
-      const usable = H - top - 6 - gap * (groups.length - 1);
+      // Many small currencies: tighter gaps, so the bigger bars stay tall enough to label
+      const g = groups.length > 1 ? Math.min(gap, 24 / (groups.length - 1)) : 0;
+      const usable = H - top - 6 - g * (groups.length - 1);
       let y = top;
-      return groups.map(g => { const h = Math.max(2, g.value / total * usable); const n = { ...g, y, h, used: 0 }; y += h + gap; return n; });
+      return groups.map(grp => { const h = Math.max(1.5, grp.value / total * usable); const n = { ...grp, y, h, used: 0 }; y += h + g; return n; });
     };
     const L = layout(trading), R = layout(underlying);
     const byName = arr => Object.fromEntries(arr.map(n => [n.name, n]));
@@ -1580,7 +1566,8 @@
       return n.h >= 24
         ? `<text x="${x}" y="${cy - 2}" text-anchor="${anchor}" fill="#e6edf3" font-size="11.5" font-weight="600">${n.name}</text>` +
           `<text x="${x}" y="${cy + 11}" text-anchor="${anchor}" fill="#8b949e" font-size="10.5">${pct(n.value)}</text>`
-        : `<text x="${x}" y="${cy + 4}" text-anchor="${anchor}" fill="#e6edf3" font-size="10.5"><tspan font-weight="600">${n.name}</tspan> <tspan fill="#8b949e">${pct(n.value)}</tspan></text>`;
+        : `<text x="${x}" y="${cy + 4}" text-anchor="${anchor}" fill="#e6edf3" font-size="10.5"><tspan font-weight="600">${n.name}</tspan>` +
+          (n.name.length > 4 ? '' : ` <tspan fill="#8b949e">${pct(n.value)}</tspan>`) + `</text>`; // long names: % in the tooltip
     };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML =
@@ -1598,10 +1585,9 @@
     if (!fx.total) { card.style.display = 'none'; fxLast = null; return; }
     card.style.display = 'block';
     fxLast = fx;
-    const folded = fxFold(fx.underlying, fx.flows);
-    renderFxFlow(document.getElementById('fx-flow'), fx.trading, folded.groups, folded.flows);
+    renderFxFlow(document.getElementById('fx-flow'), fx.trading, fx.underlying, fx.flows);
     document.getElementById('fx-note').textContent = [
-      fx.coveragePct < 100 && `We know where ${fx.coveragePct}% of your money sits. "Unknown" is funds we don't have country data for yet.`,
+      fx.coveragePct < 100 && `We know where ${fx.coveragePct}% of your money sits. "Limited data" is funds, or parts of funds, without a country split yet.`,
       'Right side: where the companies are based, not where they earn.',
     ].filter(Boolean).join(' ');
     // Headline: the gap between what you bought in and what you're really exposed to
@@ -2110,7 +2096,7 @@
     const sectorGroups = lookthroughToGroups(sector);
     document.getElementById('true-sector-note').textContent = !sectorGroups.length ? '' : [
       'Share of your invested money (excluding cash).',
-      coveragePct < 100 && `We have sector data for ${coveragePct}% of it; "Unknown" is the rest.`,
+      coveragePct < 100 && `We have sector data for ${coveragePct}% of it; the rest is "Limited data".`,
       cashPct > 0 && `Cash (${cashPct}% of your portfolio) is shown under Asset Class.`,
     ].filter(Boolean).join(' ');
 
