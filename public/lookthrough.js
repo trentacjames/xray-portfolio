@@ -227,5 +227,21 @@
     return { foreignPct: round(foreign / total * 100, 1), changePct: round(changeValue / total * 100, 2), changeValue };
   }
 
-  return { calcCurrencyExposure, currencyMoveImpact, currencyOfCountry, underlyingSplit, calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, UNKNOWN, UNKNOWN_COLOR };
+  /* The holding that best shows the gap: the most money bought in one currency
+     but sitting in another. Returns { holding, value, from, to, toPct } or null. */
+  function biggestCurrencyGap(holdings, opts) {
+    let best = null;
+    for (const h of included(holdings, opts)) {
+      if (h.quoteType === 'CASH') continue;
+      const value = opts.valueOf(h);
+      const split = underlyingSplit(h).filter(([c]) => c !== UNKNOWN && c !== OTHER && c !== h.currency);
+      if (!split.length) continue;
+      const [to, share] = split.sort((a, b) => b[1] - a[1])[0];
+      const gap = value * share;
+      if (!best || gap > best.gap) best = { holding: h, value, from: h.currency, to, toPct: round(share * 100, 0), gap };
+    }
+    return best;
+  }
+
+  return { biggestCurrencyGap, calcCurrencyExposure, currencyMoveImpact, currencyOfCountry, underlyingSplit, calcSectorExposure, sectorGroups, calcTopHoldings, baseTicker, UNKNOWN, UNKNOWN_COLOR };
 });

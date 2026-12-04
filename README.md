@@ -30,7 +30,7 @@ No sign-up. Your portfolio is saved in your browser.
 - **Front end** (`public/index.html`): HTML, CSS, JavaScript and Chart.js. Stores your portfolio in the browser and draws the charts. The look-through maths lives in `public/lookthrough.js`, which the tests also load:
   - **Sector exposure** uses each fund's published sector split, weighted by its share of your invested money (cash excluded). Holdings with no sector data show as **Unknown**, so the other sectors are not inflated.
   - **Top underlying holdings** add up each fund's top holdings plus every share you own directly. `NPN.JO` held directly and `NPN` inside a fund count as the same company.
-  - **Currency exposure** shows two views side by side, joined by a flow diagram. *Bought in* is the currency you paid in. *Really exposed to* splits each holding by where its companies are based: cash by its own currency, shares by company country, funds by their country split (e.g. STXNDQ is bought in rand but is about 97% US). Funds without country data show as **Unknown**. A slider estimates how much a rand (or base currency) move would change the portfolio's value.
+  - **Currency exposure** shows two views side by side, joined by a flow diagram, with an example taken from your own portfolio. *Bought in* is the currency you paid in. *Really exposed to* splits each holding by where its companies are based: cash by its own currency, shares by company country, funds by their country split (e.g. STXNDQ is bought in rand but is about 97% US). Funds without country data show as **Unknown**. A slider estimates how much a rand (or base currency) move would change the portfolio's value.
 - **Server** (`src/`): Node.js and Express. Fetches market data from Yahoo Finance and handles statement uploads. Stores nothing.
 
 ```mermaid
@@ -108,7 +108,7 @@ For statement upload, set `ANTHROPIC_API_KEY` and `XRAY_UPLOAD_CODE` first. Opti
 - [x] PDF statement upload with AI extraction and checks
 - [x] Heat map of top underlying holdings
 - [x] Honest sector chart (Unknown slice) and direct shares always in top holdings
-- [x] Currency exposure: bought-in vs underlying currency, with an STXNDQ example and a rand-move slider
+- [x] Currency exposure: bought-in vs underlying currency, with an example from your portfolio and a rand-move slider
 - [x] Welcome panel for new visitors
 - [x] Screenshot and scanned-statement upload, with fractional units worked out from value and price
 
