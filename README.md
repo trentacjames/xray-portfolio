@@ -19,11 +19,33 @@ Xray opens every fund you hold, adds your direct shares and cash, and shows what
 3. **Spot doubles:** click any company to see every way you own it, added up into one total.
 
 <p>
-  <img src="docs/stock-lookthrough.png" width="340" alt="Apple owned directly and through VT, VOO and STXNDQ, 4.46% total">
-  <img src="docs/etf-detail.png" width="340" alt="VT sector breakdown and top holdings">
+  <img src="docs/stock-lookthrough.png" width="340" alt="Apple owned through VT, VOO, STXNDQ and STX500 plus directly, 9.9% of the portfolio in total">
+  <img src="docs/etf-detail.png" width="340" alt="Satrix S&P 500 ETF (STX500): units, price, value, sector breakdown and top holdings">
 </p>
 
-No sign-up. Your portfolio is saved in your browser.
+No sign-up. Your portfolio is saved in your browser. First-time visitors see a demo portfolio; click **Start my own** to clear it.
+
+## Features
+
+**See what you really own**
+- **Overview at a glance:** portfolio value, a data rating ("80% of your money has full look-through data") and three plain-language insights, such as your biggest company, your currency gap and your top sector.
+- **Heat map** of your top 15 underlying companies: tile size is your estimated % of the portfolio, colour shows how many routes (funds plus direct shares) you own it through. Switch to a list view if you prefer.
+- **Every route to a company:** click any company to see each fund and direct holding that gives you exposure, added up into one total.
+- **Asset class, sector and currency charts.** Holdings with missing data show as **Limited data**, so the other slices aren't inflated.
+- **Currency exposure two ways:** the currency you *bought in* versus the currency your money *really moves with*. Click any flow or bar to see the holdings behind it.
+
+<img src="docs/charts.png" width="800" alt="Asset class donut, sector exposure bars, and a currency flow from bought-in currency (USD 51%, ZAR 49%) to underlying currency (USD 69%, TWD 9.1%, INR 6.8%)">
+
+**Add and manage holdings**
+- **Search and add** any ticker Yahoo Finance knows, or add cash in seven currencies.
+- **Upload a statement:** one PDF (text or scanned) or up to 5 app screenshots of one account. AI reads it, the server checks every row, and you confirm the matched tickers, with the AI's match confidence shown, before anything is saved. Each upload goes into its own named account.
+
+  <img src="docs/upload.png" width="560" alt="Upload a statement: privacy note, access code, account name, and a PDF or screenshots picker">
+- **Holdings table** with a Full / Partial / Limited data badge per holding (hover to see what's missing), plus edit units, remove, view details and exclude from charts.
+- **Live prices** on every visit, cached for 30 minutes, with a manual refresh button. Holdings that fail to refresh keep their last price and get a "stale price" badge.
+- **Display currency:** see everything in USD, ZAR, GBP or EUR.
+- **Export** your portfolio as JSON, or clear it and start again.
+- **Works on phones** with a compact layout.
 
 ## How it's built
 
@@ -112,12 +134,14 @@ For statement upload, set `ANTHROPIC_API_KEY` and `XRAY_UPLOAD_CODE` first. Opti
 - [x] Currency exposure: bought-in vs underlying currency, flow diagram tile
 - [x] Welcome panel for new visitors
 - [x] Screenshot and scanned-statement upload, with fractional units worked out from value and price
+- [x] Click-through currency flows showing the holdings behind each one
+- [x] Automated tests for the look-through maths and statement upload (58 tests)
 
 **Next**
 
+- [ ] More reliable South African ETF data (Satrix, Sygnia and others), updated from fund fact sheets (MDDs)
 - [ ] Same ticker in more than one account
 - [ ] Overlap summary: one table of the stocks you own through the most funds
-- [ ] Tests for the look-through maths
 - [ ] Look through more than each ETF's top 15 holdings
 
 **Later**
