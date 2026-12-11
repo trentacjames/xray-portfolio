@@ -70,6 +70,15 @@ flowchart LR
 - **Scanned PDFs and screenshots** send the file itself to a stronger model (Claude Sonnet). The browser shrinks screenshots first and re-saves them, which also strips location and phone details (EXIF).
 - **Units can be fractional.** If a screenshot shows a value but no unit count, Xray works units out from the price shown, or from today's price once the ticker is matched, to 6 decimals. The review table shows where each number came from.
 
+**You check before anything is saved.** In this example, a made-up statement uploaded to the live app, the AI flags in its own note what it had to guess. The server then marks rows it isn't sure of as **Check**, with the reason underneath:
+- the matched fund trades in AUD but the statement is in rand, so it's probably the wrong fund
+- today's price is 42% off the statement value, so check the units
+- no ticker was printed, and units were worked out from today's price
+
+Clean rows show **OK**. You can switch the ticker, edit units, untick a row or rename the account, then click **Add holdings**.
+
+<img src="docs/upload-review.png" width="700" alt="Check the holdings: six rows from a made-up statement, three marked OK and three marked Check with reasons such as a currency mismatch, a 42% price gap and units worked out from today's price">
+
 ```
 public/index.html   front end
 public/lookthrough.js  sector and top-holdings maths (shared with tests)
